@@ -22,6 +22,7 @@ export function getDefaultProgress(): UserProgress {
     streakDays: 0,
     lastActiveDate: null,
     darkMode: false,
+    examLanguage: 'en',
   };
 }
 
@@ -50,6 +51,7 @@ export function loadProgress(): UserProgress {
       streakDays: typeof parsed.streakDays === 'number' ? parsed.streakDays : 0,
       lastActiveDate: parsed.lastActiveDate ?? null,
       darkMode: Boolean(parsed.darkMode),
+      examLanguage: parsed.examLanguage === 'vi' ? 'vi' : 'en',
     };
   } catch {
     return getDefaultProgress();
@@ -95,7 +97,6 @@ export function recordSession(
 ): UserProgress {
   const streak = updateStreak(progress);
 
-  // Merge mistakes (dedupe by question.id, keeping latest)
   const existingMap = new Map<string, MistakeEntry>();
   for (const m of progress.mistakes) {
     existingMap.set(m.question.id, m);
@@ -113,7 +114,7 @@ export function recordSession(
 
   const mergedMistakes = Array.from(existingMap.values())
     .sort((a, b) => b.savedAt - a.savedAt)
-    .slice(0, 120);
+    .slice(0, 150);
 
   const updated: UserProgress = {
     ...progress,

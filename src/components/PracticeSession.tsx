@@ -4,17 +4,28 @@ import {
   ArrowLeft,
   ArrowRight,
   Award,
+  BookOpen,
   Calculator,
   CheckCircle2,
   Clock,
   Flag,
   HelpCircle,
+  Keyboard,
+  Languages,
   Lightbulb,
   Lock,
   Sparkles,
+  TrendingUp,
   XCircle,
 } from 'lucide-react';
-import type { CategoryId, Question, QuestionResult, SessionRecord } from '../types';
+import type {
+  CategoryId,
+  Difficulty,
+  ExamLanguage,
+  Question,
+  QuestionResult,
+  SessionRecord,
+} from '../types';
 import { CATEGORY_META, estimatePercentile } from '../engines/scoring';
 import { CellSvg, MatrixVisual } from './MatrixVisual';
 import { DataChartView, DataTableView } from './ChartVisual';
@@ -27,12 +38,23 @@ export interface ActiveSessionConfig {
   questions: Question[];
   durationSeconds?: number;
   lockBackNavigation?: boolean;
+  adaptive?: boolean;
+  /** Optional CAT Adaptive callback to fetch the next question at targetDifficulty */
+  adaptivePlan?: Exclude<CategoryId, 'games'>[];
+  adaptiveFetcher?: (
+    category: Exclude<CategoryId, 'games'>,
+    difficulty: Difficulty,
+    seenIds: Set<string>,
+    stepIdx: number
+  ) => Question;
   passPercentile?: number;
   companyBenchmark?: string;
 }
 
 interface PracticeSessionProps {
   config: ActiveSessionConfig;
+  examLanguage: ExamLanguage;
+  onToggleLanguage: () => void;
   onExit: () => void;
   onComplete: (
     session: SessionRecord,
@@ -70,27 +92,44 @@ function renderRichText(text: string) {
   });
 }
 
+function stepDifficulty(curr: Difficulty, correct: boolean): Difficulty {
+  if (correct) {
+    if (curr === 'easy') return 'medium';
+    return 'hard';
+  } else {
+    if (curr === 'hard') return 'medium';
+    return 'easy';
+  }
+}
+
 export const PracticeSession: React.FC<PracticeSessionProps> = ({
   config,
+  examLanguage,
+  onToggleLanguage,
   onExit,
   onComplete,
 }) => {
-  const { questions, mode, lockBackNavigation = false } = config;
-  const isPractice = mode === 'practice';
+  const isAdaptive = Boolean(config.adaptive && config.adaptivePlan && config.adaptiveFetcher);
+  const totalCount = isAdaptive ? config.adaptivePlan!.length : config.questions.length;
+  const lockBackNavigation = Boolean(config.lockBackNavigation || isAdaptive);
+  const isPractice = config.mode === 'practice';
 
+  const [questions, setQuestions] = useState<Question[]>(() => {
+    if (isAdaptive && config.adaptivePlan && config.adaptiveFetcher) {
+      const seen = new Set<string>();
+      const first = config.adaptiveFetcher(config.adaptivePlan[0], 'medium', seen, 0);
+      return [first];
+    }
+    return config.questions;
+  });
+  const [catDifficulty, setCatDifficulty] = useState<Difficulty>('medium');
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>(() =>
-    new Array(questions.length).fill(null)
+    new Array(totalCount).fill(null)
   );
-  const [revealed, setRevealed] = useState<boolean[]>(() =>
-    new Array(questions.length).fill(false)
-  );
-  const [flagged, setFlagged] = useState<boolean[]>(() =>
-    new Array(questions.length).fill(false)
-  );
-  const [timePerQ, setTimePerQ] = useState<number[]>(() =>
-    new Array(questions.length).fill(0)
-  );
+  const [revealed, setRevealed] = useState<boolean[]>(() => new Array(totalCount).fill(false));
+  const [flagged, setFlagged] = useState<boolean[]>(() => new Array(totalCount).fill(false));
+  const [timePerQ, setTimePerQ] = useState<number[]>(() => new Array(totalCount).fill(0));
   const [showHint, setShowHint] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
   const [scratchpad, setScratchpad] = useState('');
@@ -106,6 +145,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
   const submittedRef = useRef(false);
   const currentQ = questions[currentIdx];
 
+  // Global timer + per-question timer
   useEffect(() => {
     if (finished) return;
     const timer = setInterval(() => {
@@ -133,6 +173,33 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remainingSec, finished]);
 
+  // Real-exam Keyboard Shortcuts: A/B/C/D or 1/2/3/4, Enter for next, C for calculator
+  useEffect(() => {
+    if (finished) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const k = e.key.toLowerCase();
+      if (k === 'c') {
+        e.preventDefault();
+        setCalcOpen((o) => !o);
+        return;
+      }
+      const map: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3 };
+      if (k in map && map[k] < currentQ.options.length) {
+        handleSelectOption(map[k]);
+        return;
+      }
+      if (k === 'enter' && answers[currentIdx] !== null) {
+        e.preventDefault();
+        goNext();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished, currentIdx, currentQ, answers, revealed, catDifficulty, questions]);
+
   const handleSelectOption = (optIdx: number) => {
     if (finished) return;
     if (isPractice && revealed[currentIdx]) return;
@@ -148,11 +215,11 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
     }
   };
 
-  const finalizeSession = () => {
+  const finalizeSession = (finalQuestions = questions) => {
     if (submittedRef.current) return;
     submittedRef.current = true;
 
-    const resList: QuestionResult[] = questions.map((q, i) => {
+    const resList: QuestionResult[] = finalQuestions.map((q, i) => {
       const sel = answers[i];
       return {
         question: q,
@@ -164,11 +231,24 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
 
     const correctCount = resList.filter((r) => r.isCorrect).length;
     const total = resList.length;
-    const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+    const rawAccuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+    // CAT IRT-inspired difficulty weighting when adaptive
+    let effectiveAcc = rawAccuracy;
+    if (isAdaptive && total > 0) {
+      const weights: Record<Difficulty, number> = { easy: 0.8, medium: 1.0, hard: 1.35 };
+      const earned = resList.reduce(
+        (acc, r) => acc + (r.isCorrect ? weights[r.question.difficulty] : 0),
+        0
+      );
+      const maxBaseline = total * 1.05;
+      effectiveAcc = Math.min(100, Math.round((earned / maxBaseline) * 100));
+    }
+
     const totalTime = Math.max(1, elapsedSec);
     const avgSec = Math.round(totalTime / Math.max(1, total));
     const avgTarget =
-      questions.reduce((acc, q) => acc + q.recommendedSeconds, 0) / Math.max(1, total);
+      finalQuestions.reduce((acc, q) => acc + q.recommendedSeconds, 0) / Math.max(1, total);
 
     const breakdown: SessionRecord['breakdown'] = {};
     for (const r of resList) {
@@ -189,12 +269,13 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
       title: config.title,
       mode: config.mode,
       category: config.category,
+      adaptive: isAdaptive,
       totalQuestions: total,
       correctCount,
-      accuracy,
+      accuracy: rawAccuracy,
       avgSecondsPerQuestion: avgSec,
       totalSeconds: totalTime,
-      estimatedPercentile: estimatePercentile(accuracy, avgSec, avgTarget),
+      estimatedPercentile: estimatePercentile(effectiveAcc, avgSec, avgTarget),
       companyBenchmark: config.companyBenchmark,
       breakdown,
     };
@@ -216,8 +297,31 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
 
   const goNext = () => {
     setShowHint(false);
-    if (currentIdx + 1 < questions.length) setCurrentIdx((i) => i + 1);
-    else finalizeSession();
+    if (currentIdx + 1 >= totalCount) {
+      finalizeSession(questions);
+      return;
+    }
+
+    if (isAdaptive && config.adaptivePlan && config.adaptiveFetcher) {
+      const wasCorrect = answers[currentIdx] === currentQ.correctIndex;
+      const nextDiff = stepDifficulty(catDifficulty, wasCorrect);
+      setCatDifficulty(nextDiff);
+
+      const nextStep = currentIdx + 1;
+      if (nextStep >= questions.length) {
+        const seen = new Set(questions.map((q) => q.id));
+        const nextQ = config.adaptiveFetcher(
+          config.adaptivePlan[nextStep],
+          nextDiff,
+          seen,
+          nextStep
+        );
+        setQuestions((prev) => [...prev, nextQ]);
+      }
+      setCurrentIdx(nextStep);
+    } else {
+      setCurrentIdx((i) => i + 1);
+    }
   };
 
   const goPrev = () => {
@@ -225,6 +329,8 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
     setShowHint(false);
     setCurrentIdx((i) => i - 1);
   };
+
+  const isEn = examLanguage === 'en';
 
   /* ==================== SUMMARY VIEW ==================== */
   if (finished && summaryRecord) {
@@ -238,7 +344,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
         <div className="rounded-3xl bg-white dark:bg-[#1D0A2E] neo-card p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#13051E]/10 dark:border-white/10 pb-5">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span
                   className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold border-2 border-[#13051E] ${
                     passed ? 'bg-[#66F055] text-[#13051E]' : 'bg-[#F5FB3D] text-[#13051E]'
@@ -247,9 +353,9 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
                   <Award className="w-3.5 h-3.5" />
                   {passed ? 'ĐẠT CHUẨN VÒNG TƯ DUY' : 'CẦN LUYỆN THÊM ĐỂ VƯỢT MỐC'}
                 </span>
-                {config.companyBenchmark && (
-                  <span className="text-xs font-bold text-[#55505C] dark:text-slate-400">
-                    {config.companyBenchmark}
+                {summaryRecord.adaptive && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#AF4FFD] text-white text-[11px] font-extrabold border-2 border-[#13051E]">
+                    CAT ADAPTIVE SCORED
                   </span>
                 )}
               </div>
@@ -277,7 +383,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
               <div className="font-display text-3xl font-black mt-1">{summaryRecord.accuracy}%</div>
             </div>
             <div className="p-4 rounded-2xl bg-[#F5FB3D] text-[#13051E] border-2 border-[#13051E] shadow-[3px_3px_0px_#13051E]">
-              <div className="text-xs font-bold">Phân vị</div>
+              <div className="text-xs font-bold">Phân vị ước tính</div>
               <div className="font-display text-3xl font-black mt-1">
                 {summaryRecord.estimatedPercentile}TH
               </div>
@@ -334,72 +440,83 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
             CHI TIẾT TỪNG CÂU HỎI & LỜI GIẢI THỰC CHIẾN
           </h3>
 
-          {results.map((r, idx) => (
-            <div
-              key={r.question.id + idx}
-              className="rounded-3xl bg-white dark:bg-[#1D0A2E] neo-card p-5 space-y-3.5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  {r.isCorrect ? (
-                    <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
-                  ) : (
-                    <XCircle className="w-5 h-5 text-[#FF5400] shrink-0" />
-                  )}
-                  <span className="font-extrabold text-sm">
-                    Câu {idx + 1} • {r.question.subType}
+          {results.map((r, idx) => {
+            const promptText = isEn && r.question.promptEn ? r.question.promptEn : r.question.prompt;
+            const opts = isEn && r.question.optionsEn ? r.question.optionsEn : r.question.options;
+            return (
+              <div
+                key={r.question.id + idx}
+                className="rounded-3xl bg-white dark:bg-[#1D0A2E] neo-card p-5 space-y-3.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    {r.isCorrect ? (
+                      <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0" />
+                    ) : (
+                      <XCircle className="w-5 h-5 text-[#FF5400] shrink-0" />
+                    )}
+                    <span className="font-extrabold text-sm">
+                      Câu {idx + 1} •{' '}
+                      {isEn && r.question.subTypeEn ? r.question.subTypeEn : r.question.subType}
+                    </span>
+                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#F4F0F7] dark:bg-[#2B1242] border border-[#13051E]/25 font-bold">
+                      {r.question.difficulty}
+                    </span>
+                  </div>
+                  <span className="text-xs font-mono font-bold text-[#55505C] dark:text-slate-400">
+                    {r.timeSpentSeconds}s (chuẩn {r.question.recommendedSeconds}s)
                   </span>
                 </div>
-                <span className="text-xs font-mono font-bold text-[#55505C] dark:text-slate-400">
-                  {r.timeSpentSeconds}s (chuẩn {r.question.recommendedSeconds}s)
-                </span>
-              </div>
 
-              <div className="text-sm font-medium">{renderRichText(r.question.prompt)}</div>
+                <div className="text-sm font-medium">{renderRichText(promptText)}</div>
 
-              {r.question.visual && (
-                <div className="flex items-center gap-4 pt-1">
-                  <span className="text-xs font-bold text-[#55505C]">Đáp án đúng:</span>
-                  <div className="w-20 h-20 rounded-2xl border-2 border-[#13051E] bg-[#66F055]/30 flex items-center justify-center">
-                    <CellSvg
-                      cell={r.question.visual.optionCells[r.question.correctIndex]}
-                      size={74}
-                      uid={`rev_${idx}`}
-                    />
+                {r.question.visual && (
+                  <div className="flex items-center gap-4 pt-1">
+                    <span className="text-xs font-bold text-[#55505C]">Đáp án đúng:</span>
+                    <div className="w-20 h-20 rounded-2xl border-2 border-[#13051E] bg-[#66F055]/30 flex items-center justify-center">
+                      <CellSvg
+                        cell={r.question.visual.optionCells[r.question.correctIndex]}
+                        size={74}
+                        uid={`rev_${idx}`}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold">
+                  <div
+                    className={`px-3.5 py-2 rounded-xl border-2 border-[#13051E] ${
+                      r.isCorrect ? 'bg-[#66F055] text-[#13051E]' : 'bg-[#FF5400] text-white'
+                    }`}
+                  >
+                    Bạn chọn:{' '}
+                    <strong>{r.selectedIndex !== null ? opts[r.selectedIndex] : 'Chưa chọn'}</strong>
+                  </div>
+                  <div className="px-3.5 py-2 rounded-xl bg-[#66F055] text-[#13051E] border-2 border-[#13051E]">
+                    Đáp án đúng: <strong>{opts[r.question.correctIndex]}</strong>
                   </div>
                 </div>
-              )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold">
-                <div
-                  className={`px-3.5 py-2 rounded-xl border-2 border-[#13051E] ${
-                    r.isCorrect ? 'bg-[#66F055] text-[#13051E]' : 'bg-[#FF5400] text-white'
-                  }`}
-                >
-                  Bạn chọn:{' '}
-                  <strong>
-                    {r.selectedIndex !== null ? r.question.options[r.selectedIndex] : 'Chưa chọn'}
-                  </strong>
-                </div>
-                <div className="px-3.5 py-2 rounded-xl bg-[#66F055] text-[#13051E] border-2 border-[#13051E]">
-                  Đáp án đúng: <strong>{r.question.options[r.question.correctIndex]}</strong>
+                <div className="rounded-2xl bg-[#F4F0F7] dark:bg-[#2B1242] border-2 border-[#13051E]/20 p-4 text-sm space-y-2">
+                  <div className="font-extrabold text-xs uppercase tracking-wider text-[#AF4FFD]">
+                    Phân tích đáp án
+                  </div>
+                  <div>{renderRichText(r.question.explanation)}</div>
+                  {r.question.vocabNotes && r.question.vocabNotes.length > 0 && (
+                    <div className="pt-2 border-t border-[#13051E]/10 text-xs text-[#1E96FC] font-bold">
+                      📘 Thuật ngữ tiếng Anh: {r.question.vocabNotes.join('  •  ')}
+                    </div>
+                  )}
+                  <div className="pt-2 border-t border-[#13051E]/15 text-xs font-bold flex items-start gap-1.5">
+                    <Sparkles className="w-4 h-4 text-[#AF4FFD] shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Mẹo thực chiến:</strong> {r.question.proTip}
+                    </span>
+                  </div>
                 </div>
               </div>
-
-              <div className="rounded-2xl bg-[#F4F0F7] dark:bg-[#2B1242] border-2 border-[#13051E]/20 p-4 text-sm space-y-2">
-                <div className="font-extrabold text-xs uppercase tracking-wider text-[#AF4FFD]">
-                  Phân tích đáp án
-                </div>
-                <div>{renderRichText(r.question.explanation)}</div>
-                <div className="pt-2 border-t border-[#13051E]/15 text-xs font-bold flex items-start gap-1.5">
-                  <Sparkles className="w-4 h-4 text-[#AF4FFD] shrink-0 mt-0.5" />
-                  <span>
-                    <strong>Mẹo thực chiến:</strong> {r.question.proTip}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     );
@@ -409,6 +526,17 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
   const isRevealed = isPractice && revealed[currentIdx];
   const selectedOpt = answers[currentIdx];
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+  const displayPrompt = isEn && currentQ.promptEn ? currentQ.promptEn : currentQ.prompt;
+  const displayPassage = isEn && currentQ.passageEn ? currentQ.passageEn : currentQ.passage;
+  const displayTable = isEn && currentQ.tableEn ? currentQ.tableEn : currentQ.table;
+  const displayChart = isEn && currentQ.chartEn ? currentQ.chartEn : currentQ.chart;
+  const displayOptions = isEn && currentQ.optionsEn ? currentQ.optionsEn : currentQ.options;
+  const displaySubType = isEn && currentQ.subTypeEn ? currentQ.subTypeEn : currentQ.subType;
+  const displayCaselet = isEn && currentQ.caseletLabelEn ? currentQ.caseletLabelEn : currentQ.caseletLabel;
+
+  const qSec = timePerQ[currentIdx] ?? 0;
+  const overPace = qSec > currentQ.recommendedSeconds;
 
   return (
     <div className="max-w-4xl mx-auto space-y-5 pb-12">
@@ -424,20 +552,34 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
           <div className="h-4 w-0.5 bg-[#13051E]/20 dark:bg-white/20" />
           <div>
             <div className="text-sm font-extrabold">{config.title}</div>
-            <div className="text-[11px] font-bold text-[#55505C] dark:text-slate-400 flex items-center gap-2">
+            <div className="text-[11px] font-bold text-[#55505C] dark:text-slate-400 flex flex-wrap items-center gap-2">
               <span>
-                Câu {currentIdx + 1} / {questions.length}
+                Câu {currentIdx + 1} / {totalCount}
               </span>
+              {isAdaptive && (
+                <span className="inline-flex items-center gap-1 text-[#AF4FFD]">
+                  <TrendingUp className="w-3 h-3" /> CAT Adaptive
+                </span>
+              )}
               {lockBackNavigation && (
                 <span className="inline-flex items-center gap-1 text-[#FF5400]">
-                  <Lock className="w-3 h-3" /> SHL Khóa quay lại
+                  <Lock className="w-3 h-3" /> Forward-Only
                 </span>
               )}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={onToggleLanguage}
+            className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-extrabold border-2 border-[#13051E] bg-[#F4F0F7] dark:bg-[#2B1242] hover:bg-[#1E96FC] hover:text-white transition-colors"
+            title="Chuyển ngôn ngữ đề thi Anh / Việt"
+          >
+            <Languages className="w-3.5 h-3.5" />
+            {isEn ? 'Đề: EN' : 'Đề: VI'}
+          </button>
+
           <button
             onClick={() => setCalcOpen((o) => !o)}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold border-2 border-[#13051E] transition-colors ${
@@ -446,7 +588,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
                 : 'bg-[#F5FB3D] text-[#13051E] hover:bg-[#13051E] hover:text-white'
             }`}
           >
-            <Calculator className="w-3.5 h-3.5" /> Máy tính & Nháp
+            <Calculator className="w-3.5 h-3.5" /> Máy tính (C)
           </button>
 
           <div
@@ -462,7 +604,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
 
           {!isPractice && (
             <button
-              onClick={finalizeSession}
+              onClick={() => finalizeSession(questions)}
               className="px-4 py-1.5 rounded-full bg-[#13051E] text-white text-xs font-extrabold neo-btn"
             >
               Nộp bài
@@ -473,14 +615,14 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
 
       {/* Progress Pills */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-        {questions.map((_, i) => {
+        {Array.from({ length: totalCount }, (_, i) => {
           const isCur = i === currentIdx;
           const isAns = answers[i] !== null;
           const isFlg = flagged[i];
-          const canJump = !lockBackNavigation || i >= currentIdx;
+          const canJump = !lockBackNavigation && i < questions.length;
           let pillStyle = 'bg-white dark:bg-[#1D0A2E] text-[#55505C]';
           if (isCur) pillStyle = 'bg-[#13051E] text-[#F5FB3D] scale-105';
-          else if (isPractice && revealed[i]) {
+          else if (isPractice && revealed[i] && questions[i]) {
             pillStyle =
               answers[i] === questions[i].correctIndex
                 ? 'bg-[#66F055] text-[#13051E]'
@@ -498,7 +640,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
                 setCurrentIdx(i);
               }}
               className={`min-w-8 h-8 rounded-xl border-2 border-[#13051E] font-mono text-xs font-extrabold transition-all ${pillStyle} ${
-                !canJump ? 'opacity-45 cursor-not-allowed' : ''
+                !canJump && !isCur ? 'opacity-50 cursor-not-allowed' : ''
               }`}
             >
               {i + 1}
@@ -507,12 +649,17 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
         })}
       </div>
 
-      {/* Main Question Card (Clean Crisp White Surface for Max Exam Focus!) */}
+      {/* Question Card */}
       <div className="rounded-3xl bg-white dark:bg-[#1D0A2E] neo-card p-5 sm:p-7 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
+            {displayCaselet && (
+              <span className="px-3 py-1 rounded-full bg-[#13051E] text-[#F5FB3D] border-2 border-[#13051E] text-xs font-extrabold">
+                {displayCaselet}
+              </span>
+            )}
             <span className="px-3 py-1 rounded-full bg-[#AF4FFD] text-white border-2 border-[#13051E] text-xs font-extrabold">
-              {currentQ.subType}
+              {displaySubType}
             </span>
             <span
               className={`px-2.5 py-0.5 rounded-full border-2 border-[#13051E] text-[11px] font-extrabold uppercase ${
@@ -524,30 +671,22 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
               }`}
             >
               {currentQ.difficulty === 'easy'
-                ? 'Cơ bản'
+                ? 'Level 1 • Easy'
                 : currentQ.difficulty === 'medium'
-                  ? 'Chuẩn phỏng vấn'
-                  : 'Nâng cao'}
+                  ? 'Level 2 • Standard'
+                  : 'Level 3 • Hard'}
             </span>
-            {currentQ.companyTags.slice(0, 3).map((tag) => (
-              <span
-                key={tag}
-                className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F4F0F7] dark:bg-[#2B1242] border border-[#13051E]/25"
-              >
-                {tag}
-              </span>
-            ))}
           </div>
 
           <div className="flex items-center gap-2">
             <span
-              className={`text-xs font-mono font-bold ${
-                (timePerQ[currentIdx] ?? 0) > currentQ.recommendedSeconds
-                  ? 'text-[#FF5400]'
-                  : 'text-[#55505C] dark:text-slate-400'
+              className={`text-xs font-mono font-extrabold px-2.5 py-0.5 rounded-full border ${
+                overPace
+                  ? 'bg-[#FF5400]/15 text-[#FF5400] border-[#FF5400]'
+                  : 'bg-[#F4F0F7] dark:bg-[#2B1242] text-[#55505C] dark:text-slate-300 border-transparent'
               }`}
             >
-              {timePerQ[currentIdx] ?? 0}s / chuẩn {currentQ.recommendedSeconds}s
+              {qSec}s / {currentQ.recommendedSeconds}s
             </span>
             {!lockBackNavigation && (
               <button
@@ -567,17 +706,17 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
           </div>
         </div>
 
-        {currentQ.passage && (
+        {displayPassage && (
           <div className="rounded-2xl bg-[#F4F0F7] dark:bg-[#2B1242] border-2 border-[#13051E] border-l-8 border-l-[#AF4FFD] p-4 text-sm sm:text-[15px] leading-relaxed font-medium">
-            {currentQ.passage}
+            {displayPassage}
           </div>
         )}
 
-        {currentQ.table && <DataTableView table={currentQ.table} />}
-        {currentQ.chart && <DataChartView chart={currentQ.chart} />}
+        {displayTable && <DataTableView table={displayTable} />}
+        {displayChart && <DataChartView chart={displayChart} />}
 
         <div className="text-[15px] sm:text-base font-bold leading-relaxed whitespace-pre-line">
-          {renderRichText(currentQ.prompt)}
+          {renderRichText(displayPrompt)}
         </div>
 
         {currentQ.visual && <MatrixVisual visual={currentQ.visual} questionId={currentQ.id} />}
@@ -630,7 +769,7 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
           </div>
         ) : (
           <div className="space-y-2.5 pt-1">
-            {currentQ.options.map((opt, idx) => {
+            {displayOptions.map((opt, idx) => {
               const letter = ['A', 'B', 'C', 'D'][idx];
               const isSel = selectedOpt === idx;
               const isRight = idx === currentQ.correctIndex;
@@ -679,6 +818,15 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
             <div className="text-sm leading-relaxed font-medium">
               {renderRichText(currentQ.explanation)}
             </div>
+            {currentQ.vocabNotes && currentQ.vocabNotes.length > 0 && (
+              <div className="rounded-xl bg-white dark:bg-[#1D0A2E] border-2 border-[#13051E]/25 px-3.5 py-2 text-xs font-bold flex items-start gap-2">
+                <BookOpen className="w-4 h-4 text-[#1E96FC] shrink-0 mt-0.5" />
+                <span>
+                  <strong className="text-[#1E96FC]">Thuật ngữ cần nhớ:</strong>{' '}
+                  {currentQ.vocabNotes.join('  •  ')}
+                </span>
+              </div>
+            )}
             <div className="rounded-xl bg-[#F5FB3D] text-[#13051E] border-2 border-[#13051E] p-3 text-xs font-bold flex items-start gap-2">
               <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
@@ -688,21 +836,27 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({
           </div>
         )}
 
-        {/* Footer Navigation */}
-        <div className="flex items-center justify-between pt-3 border-t-2 border-[#13051E]/10 dark:border-white/10">
-          <button
-            disabled={lockBackNavigation || currentIdx === 0}
-            onClick={goPrev}
-            className="px-5 py-2.5 rounded-full bg-[#F4F0F7] dark:bg-[#2B1242] text-sm font-extrabold flex items-center gap-1.5 disabled:opacity-40 neo-btn"
-          >
-            <ArrowLeft className="w-4 h-4" /> Câu trước
-          </button>
+        {/* Footer Navigation + Shortcut Hint */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t-2 border-[#13051E]/10 dark:border-white/10">
+          <div className="flex items-center gap-3">
+            <button
+              disabled={lockBackNavigation || currentIdx === 0}
+              onClick={goPrev}
+              className="px-5 py-2.5 rounded-full bg-[#F4F0F7] dark:bg-[#2B1242] text-sm font-extrabold flex items-center gap-1.5 disabled:opacity-40 neo-btn"
+            >
+              <ArrowLeft className="w-4 h-4" /> Câu trước
+            </button>
+            <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-mono text-[#55505C] dark:text-slate-400">
+              <Keyboard className="w-3.5 h-3.5" /> Phím tắt: 1-4 chọn • Enter tiếp • C máy tính
+            </span>
+          </div>
 
           <button
+            disabled={isAdaptive && answers[currentIdx] === null}
             onClick={goNext}
-            className="px-6 py-2.5 rounded-full bg-[#13051E] dark:bg-[#AF4FFD] text-white text-sm font-extrabold flex items-center gap-1.5 neo-btn"
+            className="px-6 py-2.5 rounded-full bg-[#13051E] dark:bg-[#AF4FFD] text-white text-sm font-extrabold flex items-center gap-1.5 neo-btn disabled:opacity-40"
           >
-            {currentIdx + 1 === questions.length ? 'Hoàn thành & Xem điểm' : 'Câu tiếp theo'}
+            {currentIdx + 1 === totalCount ? 'Hoàn thành & Xem điểm' : 'Câu tiếp theo'}
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

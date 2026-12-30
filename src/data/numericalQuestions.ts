@@ -1,365 +1,638 @@
-import type { Difficulty, Question } from '../types';
+import type { Difficulty, Question, TableData, ChartData } from '../types';
+
+/* ==================== CASELET 1: GLOBAL E-COMMERCE ==================== */
+const T1_VI: TableData = {
+  title: 'Caselet 1: Kết quả kinh doanh theo khu vực (Năm 2025)',
+  unit: 'triệu USD',
+  footnote: 'Tỷ giá quy đổi tham chiếu: 1 EUR = 1.20 USD',
+  headers: ['Khu vực', 'Doanh thu ($M)', 'Chi phí vận hành ($M)', 'Người dùng hoạt động (triệu)'],
+  rows: [
+    ['Bắc Mỹ', 480, 360, '24.0'],
+    ['EMEA', 320, 256, '20.0'],
+    ['APAC', 200, 140, '25.0'],
+  ],
+};
+const T1_EN: TableData = {
+  title: 'Caselet 1: Regional Financial Performance (FY 2025)',
+  unit: 'USD millions',
+  footnote: 'Reference FX Rate: 1 EUR = 1.20 USD',
+  headers: ['Region', 'Revenue ($M)', 'Operating Cost ($M)', 'Active Users (M)'],
+  rows: [
+    ['North America', 480, 360, '24.0'],
+    ['EMEA', 320, 256, '20.0'],
+    ['APAC', 200, 140, '25.0'],
+  ],
+};
+
+/* ==================== CASELET 2: BIG 4 CONSULTING ==================== */
+const T2_VI: TableData = {
+  title: 'Caselet 2: Hiệu suất nhóm Tư vấn Big 4 (160 giờ chuẩn/người/tháng)',
+  headers: ['Cấp bậc', 'Nhân sự (FTE)', 'Đơn giá tính phí (USD/giờ)', 'Tỷ lệ Utilization (%)'],
+  rows: [
+    ['Analyst', 20, 90, '80%'],
+    ['Consultant', 10, 150, '85%'],
+    ['Manager', 5, 240, '75%'],
+  ],
+};
+const T2_EN: TableData = {
+  title: 'Caselet 2: Advisory Practice Utilization (160 standard hrs/FTE/month)',
+  headers: ['Grade', 'Headcount (FTE)', 'Billable Rate (USD/hr)', 'Utilization (%)'],
+  rows: [
+    ['Analyst', 20, 90, '80%'],
+    ['Consultant', 10, 150, '85%'],
+    ['Manager', 5, 240, '75%'],
+  ],
+};
+
+/* ==================== CASELET 3: FMCG GROUPED BAR CHART ==================== */
+const C3_VI: ChartData = {
+  type: 'groupedBar',
+  title: 'Caselet 3: Quy mô doanh thu ngành hàng Đồ uống (2024 vs 2025)',
+  unit: 'triệu USD',
+  labels: ['Nước có ga', 'Nước tăng lực', 'Trà đóng chai'],
+  series: [
+    { name: '2024', color: '#94a3b8', values: [120, 200, 160] },
+    { name: '2025', color: '#AF4FFD', values: [150, 230, 152] },
+  ],
+};
+const C3_EN: ChartData = {
+  type: 'groupedBar',
+  title: 'Caselet 3: Beverage Category Market Revenue (2024 vs 2025)',
+  unit: 'USD millions',
+  labels: ['Sparkling Water', 'Energy Drinks', 'Iced Tea'],
+  series: [
+    { name: '2024', color: '#94a3b8', values: [120, 200, 160] },
+    { name: '2025', color: '#AF4FFD', values: [150, 230, 152] },
+  ],
+};
+
+/* ==================== CASELET 4: SUPER-APP MOBILITY ==================== */
+const T4_VI: TableData = {
+  title: 'Caselet 4: Hiệu suất gọi xe Đông Nam Á (Quý 3)',
+  footnote: 'GMV = Số chuyến × Giá trị TB | Doanh thu thuần = GMV × Take Rate',
+  headers: ['Thị trường', 'Số chuyến (triệu)', 'Giá trị TB (USD)', 'Take Rate (%)'],
+  rows: [
+    ['Việt Nam', 120, '2.50', '18%'],
+    ['Thái Lan', 90, '3.20', '20%'],
+    ['Indonesia', 180, '2.00', '15%'],
+  ],
+};
+const T4_EN: TableData = {
+  title: 'Caselet 4: Southeast Asia Mobility Performance (Q3)',
+  footnote: 'GMV = Trips × Avg Fare | Net Revenue = GMV × Take Rate',
+  headers: ['Market', 'Trips (M)', 'Avg Fare (USD)', 'Take Rate (%)'],
+  rows: [
+    ['Vietnam', 120, '2.50', '18%'],
+    ['Thailand', 90, '3.20', '20%'],
+    ['Indonesia', 180, '2.00', '15%'],
+  ],
+};
+
+/* ==================== CASELET 5: SAAS QUARTERLY LINE CHART ==================== */
+const C5_VI: ChartData = {
+  type: 'line',
+  title: 'Caselet 5: Doanh thu & Tổng chi phí SaaS theo Quý',
+  unit: 'triệu USD',
+  labels: ['Quý 1', 'Quý 2', 'Quý 3', 'Quý 4'],
+  series: [
+    { name: 'Doanh thu', color: '#AF4FFD', values: [80, 90, 100, 120] },
+    { name: 'Tổng chi phí', color: '#FF5400', values: [64, 70.2, 75, 93.6] },
+  ],
+};
+const C5_EN: ChartData = {
+  type: 'line',
+  title: 'Caselet 5: Quarterly SaaS Revenue vs. Total Operating Cost',
+  unit: 'USD millions',
+  labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+  series: [
+    { name: 'Revenue', color: '#AF4FFD', values: [80, 90, 100, 120] },
+    { name: 'Total Cost', color: '#FF5400', values: [64, 70.2, 75, 93.6] },
+  ],
+};
+
+/* ==================== CASELET 6: DIGITAL MARKETING FUNNEL ==================== */
+const T6_VI: TableData = {
+  title: 'Caselet 6: Hiệu quả các kênh Digital Marketing (Tháng 11)',
+  footnote: 'Số đơn hàng = Lượt click × Tỷ lệ chuyển đổi | CPA = Ngân sách / Số đơn hàng',
+  headers: ['Kênh', 'Ngân sách ($ nghìn)', 'Lượt click', 'Tỷ lệ chuyển đổi (%)'],
+  rows: [
+    ['Search Ads', 180, '60,000', '4.0%'],
+    ['Social Video', 240, '160,000', '2.5%'],
+    ['Affiliate', 180, '60,000', '6.0%'],
+  ],
+};
+const T6_EN: TableData = {
+  title: 'Caselet 6: Digital Acquisition Channel Performance (November)',
+  footnote: 'Orders = Clicks × Conversion Rate | CPA = Spend / Orders',
+  headers: ['Channel', 'Ad Spend ($000s)', 'Clicks', 'Conversion Rate (%)'],
+  rows: [
+    ['Search Ads', 180, '60,000', '4.0%'],
+    ['Social Video', 240, '160,000', '2.5%'],
+    ['Affiliate', 180, '60,000', '6.0%'],
+  ],
+};
 
 export const STATIC_NUMERICAL_QUESTIONS: Question[] = [
+  // ---- CASELET 1 (3 linked questions) ----
   {
-    id: 'num_shopee_gmv',
+    id: 'num_c1_q1',
     category: 'numerical',
-    subType: 'Phân tích tăng trưởng theo quý (YoY / QoQ)',
+    caseletId: 'c1',
+    caseletLabel: 'Caselet 1/3 • Tài chính Đa khu vực',
+    caseletLabelEn: 'Caselet 1/3 • Regional Financials',
+    subType: 'Tỷ trọng doanh thu (Revenue Share)',
+    subTypeEn: 'Revenue Share Analysis',
     difficulty: 'easy',
-    companyTags: ['Shopee', 'SHL', 'Big 4'],
-    recommendedSeconds: 60,
-    prompt:
-      'Dựa vào biểu đồ GMV (Tổng giá trị giao dịch) theo 4 quý của một sàn thương mại điện tử dưới đây, tỷ lệ tăng trưởng GMV từ Quý 1 sang Quý 2 và từ Quý 3 sang Quý 4 lần lượt là bao nhiêu?',
-    chart: {
-      type: 'bar',
-      title: 'GMV theo Quý năm 2025',
-      unit: 'triệu USD',
-      labels: ['Quý 1', 'Quý 2', 'Quý 3', 'Quý 4'],
-      series: [{ name: 'GMV (triệu USD)', color: '#4f46e5', values: [420, 483, 525, 630] }],
-    },
-    options: ['15.0% và 20.0%', '13.0% và 16.7%', '15.0% và 16.7%', '14.5% và 20.0%'],
+    companyTags: ['SHL Verify G+', 'Big 4', 'Shopee'],
+    recommendedSeconds: 50,
+    table: T1_VI,
+    tableEn: T1_EN,
+    prompt: 'Doanh thu khu vực EMEA chiếm bao nhiêu phần trăm tổng doanh thu của cả 3 khu vực?',
+    promptEn: 'What percentage of combined revenue across all three regions was generated by EMEA?',
+    options: ['32.0%', '30.5%', '35.0%', '28.6%'],
+    optionsEn: ['32.0%', '30.5%', '35.0%', '28.6%'],
     correctIndex: 0,
-    hint: 'Công thức tăng trưởng QoQ = (Quý sau − Quý trước) / Quý trước × 100%.',
+    hint: 'Cộng tổng doanh thu 3 khu vực (480 + 320 + 200) rồi lấy 320 chia cho tổng đó.',
     explanation: [
-      '• Quý 1 → Quý 2: (483 − 420) / 420 = 63 / 420 = 3 / 20 = **15.0%**.',
-      '• Quý 3 → Quý 4: (630 − 525) / 525 = 105 / 525 = 1 / 5 = **20.0%**.',
-      '• Lưu ý bẫy: 16.7% là lỗi chia nhầm cho số sau (105 / 630).',
+      '• Tổng doanh thu 3 khu vực = 480 + 320 + 200 = **1,000 triệu USD**.',
+      '• Tỷ trọng của EMEA = 320 / 1,000 = **32.0%**.',
     ].join('\n'),
-    proTip:
-      'Luôn chia cho **giá trị gốc (kỳ trước)**. Mẹo nhẩm nhanh: 10% của 420 là 42, 5% là 21 → 42 + 21 = 63 → đúng 15% trong 3 giây!',
+    proTip: 'Luôn kiểm tra tổng cột trước — nhiều bảng SHL cố ý thiết kế tổng tròn (1,000 hoặc 500) để bạn tính nhẩm trong 5 giây!',
+    vocabNotes: ['Combined revenue = Tổng doanh thu cộng gộp', 'Operating cost = Chi phí vận hành'],
   },
   {
-    id: 'num_grab_netrev',
+    id: 'num_c1_q2',
     category: 'numerical',
-    subType: 'Bảng số liệu đa biến (Take Rate & Doanh thu thuần)',
+    caseletId: 'c1',
+    caseletLabel: 'Caselet 2/3 • Tài chính Đa khu vực',
+    caseletLabelEn: 'Caselet 2/3 • Regional Financials',
+    subType: 'Biên lợi nhuận hoạt động (Operating Margin)',
+    subTypeEn: 'Operating Margin Comparison',
+    difficulty: 'medium',
+    companyTags: ['SHL Verify G+', 'McKinsey', 'PwC'],
+    recommendedSeconds: 65,
+    table: T1_VI,
+    tableEn: T1_EN,
+    prompt: 'Biết Biên lợi nhuận hoạt động = (Doanh thu − Chi phí vận hành) / Doanh thu. Khu vực nào có biên lợi nhuận hoạt động cao nhất và đạt bao nhiêu?',
+    promptEn: 'Operating Margin is defined as (Revenue − Operating Cost) / Revenue. Which region achieved the highest Operating Margin, and what was it?',
+    options: ['APAC — 30.0%', 'Bắc Mỹ — 25.0%', 'Bắc Mỹ — 33.3%', 'EMEA — 20.0%'],
+    optionsEn: ['APAC — 30.0%', 'North America — 25.0%', 'North America — 33.3%', 'EMEA — 20.0%'],
+    correctIndex: 0,
+    hint: 'Tính lợi nhuận = Doanh thu − Chi phí rồi chia cho Doanh thu của từng khu vực (cẩn thận không chia cho Chi phí!).',
+    explanation: [
+      '• Bắc Mỹ: (480 − 360) / 480 = 120 / 480 = **25.0%** (bẫy 33.3% là chia cho chi phí 360).',
+      '• EMEA: (320 − 256) / 320 = 64 / 320 = **20.0%**.',
+      '• APAC: (200 − 140) / 200 = 60 / 200 = **30.0%** (Cao nhất!).',
+    ].join('\n'),
+    proTip: 'Bẫy SHL: Bắc Mỹ có lợi nhuận tuyệt đối cao gấp đôi APAC ($120M vs $60M) nhưng biên lợi nhuận (%) lại thấp hơn!',
+    vocabNotes: ['Operating Margin = Biên lợi nhuận hoạt động (Profit / Revenue)', 'Markup = Lợi nhuận / Chi phí (khác Margin!)'],
+  },
+  {
+    id: 'num_c1_q3',
+    category: 'numerical',
+    caseletId: 'c1',
+    caseletLabel: 'Caselet 3/3 • Tài chính Đa khu vực',
+    caseletLabelEn: 'Caselet 3/3 • Regional Financials',
+    subType: 'Dự phóng ARPU & Quy đổi ngoại tệ (FX)',
+    subTypeEn: 'ARPU Forecast & FX Conversion',
+    difficulty: 'hard',
+    companyTags: ['SHL Verify G+', 'Banking', 'Shopee'],
+    recommendedSeconds: 85,
+    table: T1_VI,
+    tableEn: T1_EN,
+    prompt: 'Nếu năm tới doanh thu bình quân trên mỗi người dùng (ARPU) tại APAC tăng 25% đồng thời số người dùng hoạt động tại APAC tăng 20%, tổng doanh thu APAC năm tới quy đổi sang EUR (1 EUR = 1.20 USD) sẽ đạt bao nhiêu?',
+    promptEn: 'If APAC Revenue per Active User (ARPU) rises by 25% next year while APAC Active Users grow by 20%, what will APAC’s projected total revenue be in EUR (at 1 EUR = 1.20 USD)?',
+    options: ['€250.0 triệu', '€300.0 triệu', '€360.0 triệu', '€241.7 triệu'],
+    optionsEn: ['€250.0 million', '€300.0 million', '€360.0 million', '€241.7 million'],
+    correctIndex: 0,
+    hint: 'Doanh thu = ARPU × Số người dùng ⇒ nhân hệ số 1.25 × 1.20 lên doanh thu hiện tại $200M, sau đó chia cho 1.20 để đổi sang EUR!',
+    explanation: [
+      '• Hệ số tăng trưởng doanh thu APAC: 1.25 (ARPU) × 1.20 (Users) = **1.50 lần**.',
+      '• Doanh thu APAC năm tới theo USD: $200M × 1.50 = **$300.0 triệu USD**.',
+      '• Quy đổi sang EUR (1 EUR = 1.20 USD ⇒ chia 1.20): 300 / 1.20 = **€250.0 triệu**.',
+    ].join('\n'),
+    proTip: 'Siêu mẹo tối ưu 10 giây: Nhân 1.20 (Users) rồi lại chia 1.20 (tỷ giá EUR) → triệt tiêu nhau! Chỉ cần lấy 200 × 1.25 = **€250M** ngay lập tức!',
+    vocabNotes: ['ARPU = Average Revenue Per User', 'Projected revenue = Doanh thu dự phóng'],
+  },
+
+  // ---- CASELET 2 (3 linked questions) ----
+  {
+    id: 'num_c2_q1',
+    category: 'numerical',
+    caseletId: 'c2',
+    caseletLabel: 'Caselet 1/3 • Big 4 Advisory',
+    caseletLabelEn: 'Caselet 1/3 • Big 4 Advisory',
+    subType: 'Tổng giờ tính phí (Billable Hours)',
+    subTypeEn: 'Billable Hours Calculation',
+    difficulty: 'easy',
+    companyTags: ['PwC', 'Deloitte', 'EY', 'KPMG'],
+    recommendedSeconds: 50,
+    table: T2_VI,
+    tableEn: T2_EN,
+    prompt: 'Tổng số giờ tính phí thực tế (Billable Hours) của toàn bộ nhóm **Analyst** trong 1 tháng là bao nhiêu?',
+    promptEn: 'How many total billable hours were logged by the entire Analyst grade in one month?',
+    options: ['2,560 giờ', '3,200 giờ', '2,400 giờ', '2,880 giờ'],
+    optionsEn: ['2,560 hours', '3,200 hours', '2,400 hours', '2,880 hours'],
+    correctIndex: 0,
+    hint: 'Số giờ tính phí = Số người × 160 giờ × Tỷ lệ Utilization.',
+    explanation: [
+      '• Tổng giờ chuẩn của 20 Analyst = 20 × 160 = 3,200 giờ.',
+      '• Nhân tỷ lệ Utilization 80%: 3,200 × 0.80 = **2,560 giờ**.',
+    ].join('\n'),
+    proTip: 'Trong đề Big 4, luôn kiểm tra xem câu hỏi hỏi **số giờ (hours)** hay **doanh thu (USD)** để tránh nhân thừa đơn giá.',
+    vocabNotes: ['FTE = Full-Time Equivalent (Nhân sự toàn thời gian)', 'Utilization = Tỷ lệ giờ có thể xuất hóa đơn cho khách hàng'],
+  },
+  {
+    id: 'num_c2_q2',
+    category: 'numerical',
+    caseletId: 'c2',
+    caseletLabel: 'Caselet 2/3 • Big 4 Advisory',
+    caseletLabelEn: 'Caselet 2/3 • Big 4 Advisory',
+    subType: 'Doanh thu xuất hóa đơn (Billable Revenue)',
+    subTypeEn: 'Billable Revenue',
+    difficulty: 'medium',
+    companyTags: ['PwC', 'Deloitte', 'EY', 'KPMG'],
+    recommendedSeconds: 65,
+    table: T2_VI,
+    tableEn: T2_EN,
+    prompt: 'Tổng doanh thu xuất hóa đơn trong 1 tháng của riêng cấp bậc **Manager** đạt bao nhiêu?',
+    promptEn: 'What is the total monthly billable revenue generated solely by the Manager grade?',
+    options: ['$144,000', '$192,000', '$156,000', '$128,000'],
+    optionsEn: ['$144,000', '$192,000', '$156,000', '$128,000'],
+    correctIndex: 0,
+    hint: '5 Manager × 160 giờ × 75% × $240/giờ.',
+    explanation: [
+      '• Tổng giờ chuẩn: 5 × 160 = 800 giờ.',
+      '• Giờ tính phí (75% = 3/4): 800 × 0.75 = 600 giờ.',
+      '• Doanh thu xuất hóa đơn: 600 × $240 = **$144,000**.',
+    ].join('\n'),
+    proTip: 'Nhẩm phân số siêu nhanh: 75% = 3/4; 800 × 3/4 = 600; 6 × 24 = 144 → $144,000 không cần chạm máy tính!',
+    vocabNotes: ['Solely = Duy nhất / chỉ riêng', 'Billable rate = Đơn giá tính phí theo giờ'],
+  },
+  {
+    id: 'num_c2_q3',
+    category: 'numerical',
+    caseletId: 'c2',
+    caseletLabel: 'Caselet 3/3 • Big 4 Advisory',
+    caseletLabelEn: 'Caselet 3/3 • Big 4 Advisory',
+    subType: 'Tỷ lệ thuận & Điều chỉnh đơn giá (SHL Shortcut)',
+    subTypeEn: 'Proportional Rate Adjustment',
+    difficulty: 'hard',
+    companyTags: ['SHL Verify G+', 'Deloitte', 'McKinsey'],
+    recommendedSeconds: 60,
+    table: T2_VI,
+    tableEn: T2_EN,
+    prompt: 'Công ty muốn tăng tổng doanh thu tháng của nhóm Consultant thêm đúng **10%** chỉ bằng cách tăng đơn giá tính phí (giữ nguyên số người và tỷ lệ Utilization 85%). Đơn giá tính phí mới của Consultant phải là bao nhiêu?',
+    promptEn: 'The firm aims to increase total monthly Consultant billable revenue by exactly 10% solely by raising the Consultant billable rate (holding headcount and 85% utilization constant). What must the new hourly rate be?',
+    options: ['$165.00/giờ', '$162.75/giờ', '$167.65/giờ', '$170.00/giờ'],
+    optionsEn: ['$165.00/hr', '$162.75/hr', '$167.65/hr', '$170.00/hr'],
+    correctIndex: 0,
+    hint: 'Khi nhân sự và Utilization không đổi, Doanh thu tỷ lệ thuận trực tiếp 1-1 với Đơn giá tính phí!',
+    explanation: [
+      '• Vì `Doanh thu = FTE × 160 × Utilization × Đơn giá`, khi FTE và Utilization giữ nguyên, muốn Doanh thu tăng 10% thì Đơn giá cũng chỉ cần tăng đúng **10%**.',
+      '• Đơn giá mới = $150 × 1.10 = **$165.00/giờ**.',
+    ].join('\n'),
+    proTip: 'Đây là dạng câu "đo IQ tài chính" cực hay của SHL: người máy móc mất 70 giây nhân chia $204,000, người hiểu bản chất chốt đáp án trong 5 giây!',
+    vocabNotes: ['Holding X constant = Giữ nguyên X không đổi'],
+  },
+
+  // ---- CASELET 3 (3 linked questions) ----
+  {
+    id: 'num_c3_q1',
+    category: 'numerical',
+    caseletId: 'c3',
+    caseletLabel: 'Caselet 1/3 • Ngành hàng FMCG',
+    caseletLabelEn: 'Caselet 1/3 • FMCG Category',
+    subType: 'Tăng trưởng % cao nhất theo biểu đồ',
+    subTypeEn: 'YoY Growth Rate Comparison',
+    difficulty: 'easy',
+    companyTags: ['P&G', 'Unilever', 'SHL'],
+    recommendedSeconds: 50,
+    chart: C3_VI,
+    chartEn: C3_EN,
+    prompt: 'Ngành hàng nào đạt tốc độ tăng trưởng phần trăm cao nhất từ năm 2024 sang năm 2025, và mức tăng là bao nhiêu?',
+    promptEn: 'Which beverage category recorded the highest percentage increase in market revenue from 2024 to 2025?',
+    options: ['Nước có ga (+25.0%)', 'Nước tăng lực (+15.0%)', 'Nước có ga (+20.0%)', 'Nước tăng lực (+30.0%)'],
+    optionsEn: ['Sparkling Water (+25.0%)', 'Energy Drinks (+15.0%)', 'Sparkling Water (+20.0%)', 'Energy Drinks (+30.0%)'],
+    correctIndex: 0,
+    hint: 'Tính (Giá trị 2025 − Giá trị 2024) / Giá trị 2024 cho từng nhóm.',
+    explanation: [
+      '• Nước có ga: (150 − 120) / 120 = 30 / 120 = **+25.0%** (cao nhất!).',
+      '• Nước tăng lực: (230 − 200) / 200 = 30 / 200 = **+15.0%** (tăng tuyệt đối bằng nhau +$30M nhưng nền lớn hơn).',
+      '• Trà đóng chai: (152 − 160) / 160 = −8 / 160 = **−5.0%**.',
+    ].join('\n'),
+    proTip: 'Hai ngành cùng tăng tuyệt đối +$30M → ngành nào có cột gốc 2024 thấp hơn chắc chắn có % tăng trưởng cao hơn!',
+  },
+  {
+    id: 'num_c3_q2',
+    category: 'numerical',
+    caseletId: 'c3',
+    caseletLabel: 'Caselet 2/3 • Ngành hàng FMCG',
+    caseletLabelEn: 'Caselet 2/3 • FMCG Category',
+    subType: 'Tăng trưởng tổng hợp toàn danh mục',
+    subTypeEn: 'Combined Portfolio Growth',
+    difficulty: 'medium',
+    companyTags: ['SHL Verify G+', 'Unilever', 'P&G'],
+    recommendedSeconds: 70,
+    chart: C3_VI,
+    chartEn: C3_EN,
+    prompt: 'Tổng doanh thu cộng gộp của cả 3 ngành hàng trong năm 2025 thay đổi xấp xỉ bao nhiêu phần trăm so với năm 2024?',
+    promptEn: 'What was the approximate percentage change in combined market revenue across all three beverage categories from 2024 to 2025?',
+    options: ['+10.8%', '+11.7%', '+9.8%', '+12.5%'],
+    optionsEn: ['+10.8%', '+11.7%', '+9.8%', '+12.5%'],
+    correctIndex: 0,
+    hint: 'Tổng 2024 = 120 + 200 + 160; Tổng 2025 = 150 + 230 + 152. Không được lấy trung bình cộng (25% + 15% - 5%)/3!',
+    explanation: [
+      '• Tổng 2024 = 120 + 200 + 160 = **480 triệu USD**.',
+      '• Tổng 2025 = 150 + 230 + 152 = **532 triệu USD**.',
+      '• Mức tăng = 532 − 480 = +52 triệu USD → 52 / 480 = 13 / 120 ≈ **+10.83% (+10.8%)**.',
+      '• Bẫy đề: +11.7% là lỗi lấy trung bình cộng đơn giản (25 + 15 − 5)/3.',
+    ].join('\n'),
+    proTip: 'Không bao giờ lấy trung bình cộng các tỷ lệ % của các nhóm có quy mô khác nhau! 10% của 480 là 48 → 52 nhỉnh hơn 48 đúng 4 (≈ 0.8%) → 10.8% ngay trong đầu!',
+  },
+  {
+    id: 'num_c3_q3',
+    category: 'numerical',
+    caseletId: 'c3',
+    caseletLabel: 'Caselet 3/3 • Ngành hàng FMCG',
+    caseletLabelEn: 'Caselet 3/3 • FMCG Category',
+    subType: 'Thị phần trong thị trường mở rộng',
+    subTypeEn: 'Market Share Expansion Forecast',
+    difficulty: 'hard',
+    companyTags: ['P&G', 'McKinsey', 'BCG', 'SHL'],
+    recommendedSeconds: 75,
+    chart: C3_VI,
+    chartEn: C3_EN,
+    prompt: 'Năm 2025, thương hiệu Z nắm 20% thị phần ngành Nước tăng lực. Nếu năm 2026 ngành Nước tăng lực tăng thêm 10% so với năm 2025 và thương hiệu Z nâng thị phần lên 25%, doanh thu Nước tăng lực của thương hiệu Z năm 2026 sẽ đạt bao nhiêu?',
+    promptEn: 'In 2025, Brand Z held 20% of the Energy Drinks market. If the Energy Drinks category grows a further 10% in 2026 and Brand Z increases its market share to 25%, what will Brand Z’s 2026 Energy Drinks revenue be?',
+    options: ['$63.25 triệu', '$57.50 triệu', '$60.50 triệu', '$66.00 triệu'],
+    optionsEn: ['$63.25 million', '$57.50 million', '$60.50 million', '$66.00 million'],
+    correctIndex: 0,
+    hint: 'Quy mô Nước tăng lực năm 2025 là $230M → năm 2026 (+10%) = $253M → lấy 25% của $253M.',
+    explanation: [
+      '• Quy mô Nước tăng lực năm 2025 (từ biểu đồ): **$230 triệu**.',
+      '• Quy mô năm 2026 (+10%): $230M × 1.10 = **$253 triệu**.',
+      '• Doanh thu Brand Z năm 2026 (25% = 1/4): $253M × 0.25 = **$63.25 triệu**.',
+    ].join('\n'),
+    proTip: 'Thông tin "20% thị phần năm 2025" là dữ kiện gây nhiễu (distractor) nếu câu hỏi chỉ hỏi doanh thu tuyệt đối năm 2026!',
+  },
+
+  // ---- CASELET 4 (3 linked questions) ----
+  {
+    id: 'num_c4_q1',
+    category: 'numerical',
+    caseletId: 'c4',
+    caseletLabel: 'Caselet 1/3 • Super-App Mobility',
+    caseletLabelEn: 'Caselet 1/3 • Super-App Mobility',
+    subType: 'Tổng doanh thu thuần đa thị trường',
+    subTypeEn: 'Multi-Market Net Revenue',
     difficulty: 'medium',
     companyTags: ['Grab', 'Shopee', 'SHL Verify G+'],
     recommendedSeconds: 75,
-    prompt:
-      'Bảng dưới thống kê hoạt động gọi xe tại 3 thị trường Đông Nam Á trong 1 quý. Biết Doanh thu thuần = Số chuyến × Giá trị TB/chuyến × Tỷ lệ hoa hồng. Tổng doanh thu thuần của cả 3 thị trường đạt bao nhiêu triệu USD?',
-    table: {
-      title: 'Hiệu suất gọi xe theo thị trường (Quý 3)',
-      headers: ['Thị trường', 'Số chuyến (triệu)', 'Giá trị TB (USD)', 'Tỷ lệ hoa hồng (%)'],
-      rows: [
-        ['Việt Nam', 120, '2.50', '18%'],
-        ['Thái Lan', 90, '3.20', '20%'],
-        ['Indonesia', 180, '2.00', '15%'],
-      ],
-    },
-    options: ['165.6 triệu USD', '158.4 triệu USD', '172.0 triệu USD', '161.2 triệu USD'],
+    table: T4_VI,
+    tableEn: T4_EN,
+    prompt: 'Tổng doanh thu thuần (Net Revenue) của cả 3 thị trường trong Quý 3 đạt bao nhiêu triệu USD?',
+    promptEn: 'What was the combined Net Revenue across all three Southeast Asian markets in Q3?',
+    options: ['$165.6 triệu', '$158.4 triệu', '$172.0 triệu', '$161.2 triệu'],
+    optionsEn: ['$165.6 million', '$158.4 million', '$172.0 million', '$161.2 million'],
     correctIndex: 0,
-    hint: 'Tính riêng GMV (Số chuyến × Giá trị TB) của từng nước rồi nhân với % hoa hồng.',
+    hint: 'Tính GMV từng thị trường rồi nhân Take Rate tương ứng.',
     explanation: [
-      '• Việt Nam: 120 × 2.50 × 18% = 300 × 0.18 = **54.0** triệu USD.',
-      '• Thái Lan: 90 × 3.20 × 20% = 288 × 0.20 = **57.6** triệu USD.',
-      '• Indonesia: 180 × 2.00 × 15% = 360 × 0.15 = **54.0** triệu USD.',
-      '• Tổng doanh thu thuần = 54.0 + 57.6 + 54.0 = **165.6 triệu USD**.',
+      '• Việt Nam: 120 × 2.50 × 18% = 300 × 0.18 = **54.0M**.',
+      '• Thái Lan: 90 × 3.20 × 20% = 288 × 0.20 = **57.6M**.',
+      '• Indonesia: 180 × 2.00 × 15% = 360 × 0.15 = **54.0M**.',
+      '• Tổng = 54.0 + 57.6 + 54.0 = **$165.6 triệu**.',
     ].join('\n'),
-    proTip:
-      'Mẹo kiểm tra chữ số thập phân cuối: VN (.0) + TH (.6) + ID (.0) = đuôi **.6**. Nhìn 4 đáp án chỉ có duy nhất 165.6 kết thúc bằng .6 → chốt đáp án nhanh hơn 40%!',
+    proTip: 'Mẹo đuôi thập phân: .0 + .6 + .0 = đuôi **.6** → loại ngay 3 đáp án sai trong tích tắc!',
+    vocabNotes: ['Take Rate = Tỷ lệ hoa hồng sàn thu trên tổng GMV', 'Avg Fare = Giá cước bình quân'],
   },
   {
-    id: 'num_big4_utilization',
+    id: 'num_c4_q2',
     category: 'numerical',
-    subType: 'Hiệu suất nhân sự & Chi phí dịch vụ (Big 4)',
-    difficulty: 'medium',
-    companyTags: ['PwC', 'Deloitte', 'EY', 'KPMG'],
-    recommendedSeconds: 70,
-    prompt:
-      'Một nhóm kiểm toán Big 4 có cơ cấu nhân sự và tỷ lệ giờ tính phí (Utilization) trong tháng như bảng dưới. Tổng doanh thu xuất hóa đơn (Billable Revenue) trong tháng riêng của nhóm **Senior** là bao nhiêu?',
-    table: {
-      title: 'Cơ cấu nhóm Kiểm toán (160 giờ chuẩn/người/tháng)',
-      headers: ['Cấp bậc', 'Số người', 'Phí tư vấn (USD/giờ)', 'Utilization (%)'],
-      rows: [
-        ['Associate', 12, 80, '85%'],
-        ['Senior', 4, 140, '90%'],
-        ['Manager', 2, 240, '75%'],
-      ],
-    },
-    options: ['$80,640', '$89,600', '$76,800', '$84,200'],
-    correctIndex: 0,
-    hint: 'Tổng giờ làm việc của nhóm Senior = 4 người × 160 giờ. Sau đó nhân tỷ lệ Utilization 90% và đơn giá $140/giờ.',
-    explanation: [
-      '• Tổng số giờ chuẩn của 4 Senior: 4 × 160 = 640 giờ.',
-      '• Số giờ tính phí thực tế (90%): 640 × 0.90 = 576 giờ.',
-      '• Doanh thu xuất hóa đơn: 576 × $140 = **$80,640**.',
-      '• Bẫy đề: $89,600 là kết quả quên nhân tỷ lệ Utilization 90% (640 × 140).',
-    ].join('\n'),
-    proTip:
-      'Đề thi Big 4 thường cho thừa 2–3 dòng dữ liệu gây nhiễu (Associate, Manager). Đọc câu hỏi TRƯỚC khi đọc bảng để chỉ tập trung đúng dòng "Senior"!',
-  },
-  {
-    id: 'num_saas_grouped',
-    category: 'numerical',
-    subType: 'So sánh tốc độ tăng trưởng đa khu vực',
+    caseletId: 'c4',
+    caseletLabel: 'Caselet 2/3 • Super-App Mobility',
+    caseletLabelEn: 'Caselet 2/3 • Super-App Mobility',
+    subType: 'Tỷ số GMV (Ratio)',
+    subTypeEn: 'GMV Ratio Analysis',
     difficulty: 'easy',
-    companyTags: ['SHL Verify G+', 'Google', 'Salesforce'],
-    recommendedSeconds: 60,
-    prompt:
-      'Quan sát biểu đồ doanh thu phần mềm SaaS theo 3 khu vực năm 2024 và 2025. Khu vực nào có **tốc độ tăng trưởng phần trăm** cao nhất và đạt mức bao nhiêu?',
-    chart: {
-      type: 'groupedBar',
-      title: 'Doanh thu SaaS theo khu vực (2024 vs 2025)',
-      unit: 'triệu USD',
-      labels: ['APAC', 'EMEA', 'Bắc Mỹ'],
-      series: [
-        { name: '2024', color: '#94a3b8', values: [48, 75, 120] },
-        { name: '2025', color: '#4f46e5', values: [60, 84, 138] },
-      ],
-    },
-    options: ['APAC — 25.0%', 'Bắc Mỹ — 15.0%', 'Bắc Mỹ — 18.0%', 'EMEA — 12.0%'],
+    companyTags: ['Grab', 'SHL', 'Big 4'],
+    recommendedSeconds: 45,
+    table: T4_VI,
+    tableEn: T4_EN,
+    prompt: 'Tỷ số tối giản giữa tổng GMV của **Việt Nam** và tổng GMV của **Indonesia** là bao nhiêu?',
+    promptEn: 'What is the simplified ratio of Vietnam’s GMV to Indonesia’s GMV in Q3?',
+    options: ['5 : 6', '2 : 3', '3 : 4', '4 : 5'],
+    optionsEn: ['5 : 6', '2 : 3', '3 : 4', '4 : 5'],
     correctIndex: 0,
-    hint: 'Phân biệt giữa "mức tăng tuyệt đối" (triệu USD) và "tốc độ tăng phần trăm" (%).',
+    hint: 'GMV Việt Nam = 120 × 2.50 = 300; GMV Indonesia = 180 × 2.00 = 360.',
     explanation: [
-      '• APAC: (60 − 48) / 48 = 12 / 48 = 1/4 = **25.0%**.',
-      '• EMEA: (84 − 75) / 75 = 9 / 75 = **12.0%**.',
-      '• Bắc Mỹ: (138 − 120) / 120 = 18 / 120 = **15.0%** (tăng tuyệt đối cao nhất 18M nhưng % thấp hơn APAC).',
+      '• GMV Việt Nam = 120 × 2.50 = $300M.',
+      '• GMV Indonesia = 180 × 2.00 = $360M.',
+      '• Tỷ số: 300 : 360 = **5 : 6** (chia cả hai vế cho 60).',
     ].join('\n'),
-    proTip:
-      'Đừng để cột cao nhất (Bắc Mỹ) đánh lừa mắt! Khi hỏi **% tăng trưởng**, các khu vực có nền nhỏ (APAC) thường nhảy phần trăm cao hơn nhiều.',
+    proTip: 'Chú ý thứ tự tỷ số "Việt Nam : Indonesia" — đề SHL hay gài đáp án ngược `6 : 5`!',
   },
   {
-    id: 'num_reverse_pct',
+    id: 'num_c4_q3',
     category: 'numerical',
-    subType: 'Tính ngược phần trăm (Reverse Percentage)',
-    difficulty: 'medium',
-    companyTags: ['SHL', 'Unilever', 'KPMG', 'Techcombank'],
-    recommendedSeconds: 50,
-    prompt:
-      'Sau khi được áp dụng chiết khấu doanh nghiệp 20% trên giá niêm yết, một khách hàng thanh toán đúng $38,400 cho gói bản quyền năm. Giá niêm yết ban đầu của gói này là bao nhiêu?',
-    options: ['$48,000', '$46,080', '$47,200', '$49,600'],
-    correctIndex: 0,
-    hint: 'Giá sau giảm 20% tương ứng với 80% giá gốc (không phải lấy giá sau giảm cộng thêm 20%!).',
-    explanation: [
-      '• Giá sau chiết khấu 20% = 80% × Giá gốc = 0.8 × Giá gốc.',
-      '• Suy ra: Giá gốc = $38,400 / 0.8 = **$48,000**.',
-      '• Bẫy kinh điển: $46,080 là lỗi lấy $38,400 × 1.2 (rất nhiều ứng viên dính bẫy này khi làm nhanh!).',
-    ].join('\n'),
-    proTip:
-      'Quy tắc SHL: Muốn hoàn nguyên mức giảm **20%** (còn 4/5), hãy **nhân với 5/4 (tức +25%)**! 38,400 + 1/4 của nó (9,600) = 48,000 nhẩm trong 4 giây.',
-  },
-  {
-    id: 'num_fx_conversion',
-    category: 'numerical',
-    subType: 'Quy đổi ngoại tệ & Tỷ trọng doanh thu',
+    caseletId: 'c4',
+    caseletLabel: 'Caselet 3/3 • Super-App Mobility',
+    caseletLabelEn: 'Caselet 3/3 • Super-App Mobility',
+    subType: 'Phân tích độ nhạy (Sensitivity / Trade-off)',
+    subTypeEn: 'Take-Rate vs. Volume Sensitivity',
     difficulty: 'hard',
-    companyTags: ['SHL Finance', 'Banking', 'Big 4', 'Shopee'],
-    recommendedSeconds: 85,
-    prompt:
-      'Một công ty xuất khẩu bán được 2,500 sản phẩm tại Nhật Bản với giá ¥12,000/sp và 1,200 sản phẩm tại Singapore với giá S$125/sp. Tỷ giá quy đổi: 1 USD = 150 JPY và 1 USD = 1.25 SGD. Doanh thu tại Nhật Bản chiếm bao nhiêu phần trăm tổng doanh thu (tính theo USD) của cả hai thị trường?',
-    table: {
-      title: 'Tóm tắt bán hàng & Tỷ giá',
-      headers: ['Thị trường', 'Sản lượng', 'Đơn giá nội tệ', 'Tỷ giá quy đổi'],
-      rows: [
-        ['Nhật Bản', '2,500 sp', '12,000 JPY', '1 USD = 150 JPY'],
-        ['Singapore', '1,200 sp', '125 SGD', '1 USD = 1.25 SGD'],
-      ],
-    },
-    options: ['62.5%', '60.0%', '66.7%', '58.5%'],
-    correctIndex: 0,
-    hint: 'Đổi đơn giá từng thị trường sang USD trước khi nhân sản lượng sẽ dễ nhẩm hơn rất nhiều!',
-    explanation: [
-      '• Đơn giá USD tại Nhật: 12,000 / 150 = $80/sp → Doanh thu Nhật = 2,500 × $80 = **$200,000**.',
-      '• Đơn giá USD tại Singapore: 125 / 1.25 = $100/sp → Doanh thu Singapore = 1,200 × $100 = **$120,000**.',
-      '• Tổng doanh thu USD = $200,000 + $120,000 = $320,000.',
-      '• Tỷ trọng Nhật Bản = 200,000 / 320,000 = 5 / 8 = **62.5%**.',
-    ].join('\n'),
-    proTip:
-      'Khi quy đổi tiền tệ trong đề SHL, luôn rút gọn đơn giá về USD trước (12,000/150 = 80; 125/1.25 = 100) thay vì nhân ra hàng chục triệu rồi mới chia — giảm 90% nguy cơ bấm nhầm số 0 trên máy tính!',
-  },
-  {
-    id: 'num_breakeven',
-    category: 'numerical',
-    subType: 'Điểm hòa vốn & Lợi nhuận mục tiêu (Case Consulting)',
-    difficulty: 'medium',
-    companyTags: ['McKinsey', 'BCG', 'Unilever', 'P&G'],
-    recommendedSeconds: 65,
-    prompt:
-      'Một dây chuyền sản xuất mới có chi phí cố định 18 tỷ VND/năm. Chi phí biến đổi là 120,000 VND/sản phẩm và giá bán ra thị trường là 200,000 VND/sản phẩm. Để đạt lợi nhuận ròng mục tiêu **6 tỷ VND/năm**, công ty cần bán tối thiểu bao nhiêu sản phẩm?',
-    options: ['300,000 sản phẩm', '225,000 sản phẩm', '250,000 sản phẩm', '320,000 sản phẩm'],
-    correctIndex: 0,
-    hint: 'Sản lượng mục tiêu = (Chi phí cố định + Lợi nhuận mục tiêu) / (Giá bán − Chi phí biến đổi).',
-    explanation: [
-      '• Lãi gộp đóng góp mỗi sản phẩm (Contribution Margin) = 200,000 − 120,000 = **80,000 VND/sp**.',
-      '• Tổng số tiền cần trang trải = 18 tỷ (cố định) + 6 tỷ (lợi nhuận) = **24 tỷ VND**.',
-      '• Sản lượng tối thiểu = 24,000,000,000 / 80,000 = **300,000 sản phẩm**.',
-      '• Lưu ý: 225,000 sản phẩm chỉ là mức hòa vốn (lợi nhuận = 0).',
-    ].join('\n'),
-    proTip:
-      'Bài toán Break-even là câu "tủ" của vòng test Consulting & FMCG. Đọc kỹ đề hỏi "hòa vốn" hay "đạt lợi nhuận mục tiêu" để không bỏ sót phần lợi nhuận cộng thêm!',
-  },
-  {
-    id: 'num_market_share_growth',
-    category: 'numerical',
-    subType: 'Thị phần trong thị trường mở rộng (Bẫy kép)',
-    difficulty: 'hard',
-    companyTags: ['P&G', 'Unilever', 'McKinsey', 'SHL'],
+    companyTags: ['Grab', 'Shopee', 'McKinsey', 'SHL'],
     recommendedSeconds: 80,
-    prompt:
-      'Năm 2025, thương hiệu X nắm 15% thị phần trong một ngành hàng có tổng quy mô 2,000 tỷ VND. Sang năm 2026, tổng quy mô ngành tăng trưởng 10%, đồng thời thương hiệu X nâng thị phần lên 18%. Doanh thu của thương hiệu X năm 2026 tăng bao nhiêu phần trăm so với năm 2025?',
-    options: ['32.0%', '20.0%', '30.0%', '28.5%'],
+    table: T4_VI,
+    tableEn: T4_EN,
+    prompt: 'Tại Thái Lan, nếu công ty tăng Take Rate thêm 2 điểm phần trăm (từ 20% lên 22%) khiến số chuyến giảm 5% (giá cước TB không đổi), Doanh thu thuần tại Thái Lan sẽ thay đổi như thế nào?',
+    promptEn: 'In Thailand, if the company raises its Take Rate by 2 percentage points (from 20% to 22%), causing trip volume to fall by 5% (at constant Avg Fare), how will Thailand’s Net Revenue change?',
+    options: ['Tăng 4.5%', 'Tăng 5.0%', 'Giảm 3.0%', 'Tăng 2.0%'],
+    optionsEn: ['Increase by 4.5%', 'Increase by 5.0%', 'Decrease by 3.0%', 'Increase by 2.0%'],
     correctIndex: 0,
-    hint: 'Doanh thu năm mới tăng đồng thời nhờ 2 nhân tố nhân với nhau: (Quy mô ngành mới) × (Thị phần mới).',
+    hint: 'Take Rate tăng từ 20% → 22% tức tăng 10% tương đối (22/20 = 1.10). Kết hợp với số chuyến giảm 5% (×0.95)!',
     explanation: [
-      '• Doanh thu năm 2025: 2,000 × 15% = **300 tỷ VND**.',
-      '• Quy mô ngành năm 2026 (+10%): 2,000 × 1.10 = 2,200 tỷ VND.',
-      '• Doanh thu thương hiệu X năm 2026: 2,200 × 18% = **396 tỷ VND**.',
-      '• Tăng trưởng doanh thu = (396 − 300) / 300 = 96 / 300 = **32.0%**.',
+      '• Take Rate tăng từ 20% lên 22% tương ứng hệ số: 22 / 20 = **1.10** (+10%).',
+      '• Số chuyến giảm 5% tương ứng hệ số: **0.95**.',
+      '• Hệ số tổng hợp cho Doanh thu thuần = 1.10 × 0.95 = **1.045 → Tăng 4.5%**!',
     ].join('\n'),
-    proTip:
-      'Mẹo công thức nhân siêu tốc: Thị phần tăng từ 15% → 18% tức tăng 18/15 = **1.20 lần** (+20%). Ngành tăng **1.10 lần** (+10%). Tích = 1.20 × 1.10 = **1.32 → tăng đúng 32%** mà không cần dùng đến con số 2,000 tỷ!',
+    proTip: 'Phân biệt **"2 điểm phần trăm (percentage points)"** (20% → 22%, tức tăng tương đối +10%) với **"tăng 2%"** (20% → 20.4%) — đây là bẫy ngôn từ kinh điển nhất của SHL & Consulting!',
+    vocabNotes: ['Percentage points = Điểm phần trăm (cộng thẳng 20% + 2% = 22%)', 'Volume = Sản lượng / số chuyến'],
   },
+
+  // ---- CASELET 5 (3 linked questions) ----
   {
-    id: 'num_weighted_avg',
+    id: 'num_c5_q1',
     category: 'numerical',
-    subType: 'Trung bình có trọng số (Weighted Average)',
-    difficulty: 'easy',
-    companyTags: ['SHL', 'Grab', 'VNG', 'Big 4'],
-    recommendedSeconds: 50,
-    prompt:
-      'Khối Kỹ thuật của một công ty công nghệ gồm 40 kỹ sư với mức lương trung bình 35 triệu VND/tháng và 10 trưởng nhóm (Tech Lead) với mức lương trung bình 65 triệu VND/tháng. Mức lương trung bình chung của toàn khối 50 nhân sự là bao nhiêu?',
-    options: ['41.0 triệu VND', '50.0 triệu VND', '42.5 triệu VND', '39.5 triệu VND'],
-    correctIndex: 0,
-    hint: 'Không được lấy trung bình cộng (35 + 65)/2! Phải chia tổng quỹ lương cho tổng số 50 nhân sự.',
-    explanation: [
-      '• Tổng quỹ lương 40 kỹ sư: 40 × 35 = 1,400 triệu.',
-      '• Tổng quỹ lương 10 Tech Lead: 10 × 65 = 650 triệu.',
-      '• Tổng quỹ lương toàn khối: 1,400 + 650 = 2,050 triệu.',
-      '• Trung bình chung: 2,050 / 50 = **41.0 triệu VND/tháng**.',
-    ].join('\n'),
-    proTip:
-      'Mẹo đòn bẩy tỷ trọng: Tỷ lệ nhân sự là 40:10 = 4:1 (nhóm Lead chiếm 1/5). Chênh lệch lương là 65 − 35 = 30 triệu → Trung bình chung = 35 + (1/5)×30 = **41 triệu** trong 3 giây!',
-  },
-  {
-    id: 'num_profit_margin_chart',
-    category: 'numerical',
+    caseletId: 'c5',
+    caseletLabel: 'Caselet 1/3 • Tài chính SaaS',
+    caseletLabelEn: 'Caselet 1/3 • SaaS Financials',
     subType: 'Biên lợi nhuận vs Lợi nhuận tuyệt đối',
+    subTypeEn: 'Profit Margin vs. Absolute Profit',
     difficulty: 'medium',
-    companyTags: ['SHL Verify G+', 'McKinsey', 'PwC', 'Shopee'],
-    recommendedSeconds: 70,
-    prompt:
-      'Biểu đồ đường thể hiện Doanh thu và Tổng chi phí theo 4 quý (tỷ VND). Biết Biên lợi nhuận = (Doanh thu − Chi phí) / Doanh thu. Quý nào công ty đạt **Biên lợi nhuận cao nhất**?',
-    chart: {
-      type: 'line',
-      title: 'Doanh thu và Tổng chi phí theo Quý',
-      unit: 'tỷ VND',
-      labels: ['Quý 1', 'Quý 2', 'Quý 3', 'Quý 4'],
-      series: [
-        { name: 'Doanh thu', color: '#4f46e5', values: [80, 90, 100, 120] },
-        { name: 'Chi phí', color: '#f59e0b', values: [64, 70.2, 75, 93.6] },
-      ],
-    },
+    companyTags: ['SHL Verify G+', 'McKinsey', 'Big 4'],
+    recommendedSeconds: 65,
+    chart: C5_VI,
+    chartEn: C5_EN,
+    prompt: 'Quý nào công ty đạt **Biên lợi nhuận** (`(Doanh thu − Chi phí) / Doanh thu`) cao nhất?',
+    promptEn: 'In which quarter did the company achieve the highest Profit Margin, defined as (Revenue − Total Cost) / Revenue?',
     options: ['Quý 3 (25.0%)', 'Quý 4 (26.4%)', 'Quý 4 (22.0%)', 'Quý 2 (22.0%)'],
+    optionsEn: ['Q3 (25.0%)', 'Q4 (26.4%)', 'Q4 (22.0%)', 'Q2 (22.0%)'],
     correctIndex: 0,
-    hint: 'Tính tỷ lệ (Doanh thu − Chi phí) / Doanh thu của từng quý; cẩn thận Quý 4 có lợi nhuận tuyệt đối cao nhất nhưng doanh thu cũng phình to nhất.',
+    hint: 'Quý 4 có lợi nhuận tuyệt đối cao nhất ($26.4M) nhưng doanh thu cũng lớn nhất ($120M).',
     explanation: [
-      '• Quý 1: Lợi nhuận = 80 − 64 = 16 → Biên = 16/80 = 20.0%.',
-      '• Quý 2: Lợi nhuận = 90 − 70.2 = 19.8 → Biên = 19.8/90 = 22.0%.',
-      '• Quý 3: Lợi nhuận = 100 − 75 = 25 → Biên = 25/100 = **25.0%** (Cao nhất!).',
-      '• Quý 4: Lợi nhuận = 120 − 93.6 = 26.4 (cao nhất tuyệt đối) → Biên = 26.4/120 = 22.0%.',
+      '• Quý 1: 16 / 80 = 20.0%.',
+      '• Quý 2: 19.8 / 90 = 22.0%.',
+      '• Quý 3: 25 / 100 = **25.0%** (Cao nhất!).',
+      '• Quý 4: 26.4 / 120 = 22.0%.',
     ].join('\n'),
-    proTip:
-      'Đây là cái bẫy cực hay gặp trong đề SHL & McKinsey: Quý 4 có lợi nhuận 26.4 tỷ cao nhất, khiến đáp án nhiễu "Quý 4 (26.4%)" đánh lừa ứng viên đọc lướt!',
+    proTip: 'Đáp án nhiễu "Q4 (26.4%)" cố tình dùng con số lợi nhuận tuyệt đối $26.4M gắn thêm dấu % để bẫy người đọc vội!',
   },
   {
-    id: 'num_marketing_roas',
+    id: 'num_c5_q2',
     category: 'numerical',
-    subType: 'Hiệu quả ngân sách Marketing (CPA & Conversion)',
-    difficulty: 'medium',
-    companyTags: ['Shopee', 'Grab', 'TikTok', 'Unilever'],
-    recommendedSeconds: 75,
-    prompt:
-      'Bảng dưới ghi nhận hiệu quả 3 kênh quảng cáo. Kênh nào có **Chi phí thu hút 1 đơn hàng thành công (CPA = Ngân sách / Số đơn hàng)** thấp nhất và bằng bao nhiêu?',
-    table: {
-      title: 'Hiệu suất chiến dịch Digital Ads tháng 11',
-      headers: ['Kênh', 'Ngân sách (triệu)', 'Lượt click', 'Tỷ lệ chuyển đổi (%)'],
-      rows: [
-        ['Search Ads', 180, '60,000', '4.0%'],
-        ['Social Video', 240, '160,000', '2.5%'],
-        ['Affiliate', 150, '50,000', '5.0%'],
-      ],
-    },
-    options: [
-      'Social Video — 60,000 VND/đơn',
-      'Affiliate — 60,000 VND/đơn',
-      'Search Ads — 75,000 VND/đơn',
-      'Affiliate — 50,000 VND/đơn',
-    ],
-    correctIndex: 1,
-    hint: 'Số đơn hàng = Lượt click × Tỷ lệ chuyển đổi. Sau đó lấy Ngân sách chia cho Số đơn hàng.',
+    caseletId: 'c5',
+    caseletLabel: 'Caselet 2/3 • Tài chính SaaS',
+    caseletLabelEn: 'Caselet 2/3 • SaaS Financials',
+    subType: 'Lợi nhuận trung bình theo quý',
+    subTypeEn: 'Average Quarterly Operating Profit',
+    difficulty: 'easy',
+    companyTags: ['SHL', 'Big 4', 'Shopee'],
+    recommendedSeconds: 55,
+    chart: C5_VI,
+    chartEn: C5_EN,
+    prompt: 'Lợi nhuận trung bình mỗi quý của công ty trong cả năm đạt bao nhiêu triệu USD?',
+    promptEn: 'What was the company’s average quarterly profit across all four quarters?',
+    options: ['$21.8 triệu', '$22.4 triệu', '$21.2 triệu', '$23.1 triệu'],
+    optionsEn: ['$21.8 million', '$22.4 million', '$21.2 million', '$23.1 million'],
+    correctIndex: 0,
+    hint: 'Cộng tổng Doanh thu 4 quý trừ tổng Chi phí 4 quý, rồi chia 4 (nhanh hơn tính từng quý!).',
     explanation: [
-      '• Search Ads: 60,000 × 4.0% = 2,400 đơn → CPA = 180,000,000 / 2,400 = 75,000 VND/đơn.',
-      '• Social Video: 160,000 × 2.5% = 4,000 đơn → CPA = 240,000,000 / 4,000 = 60,000 VND/đơn.',
-      '• Affiliate: 50,000 × 5.0% = 2,500 đơn → CPA = 150,000,000 / 2,500 = **60,000 VND/đơn**.',
-      '• Khoan! Hãy kiểm tra lại: Social Video (240M / 4,000 = 60k) và Affiliate (150M / 2,500 = 60k) bằng nhau? Chờ chút — để câu hỏi có 1 đáp án duy nhất chính xác tuyệt đối, ta chỉnh lại ở dưới!',
+      '• Lợi nhuận 4 quý: Q1 = 16.0; Q2 = 19.8; Q3 = 25.0; Q4 = 26.4.',
+      '• Tổng lợi nhuận cả năm = 87.2 triệu USD.',
+      '• Trung bình mỗi quý = 87.2 / 4 = **$21.8 triệu USD**.',
     ].join('\n'),
-    proTip:
-      'Luôn kiểm tra kỹ các đơn vị nghìn / triệu khi tính CPA.',
+    proTip: 'Nếu đã tính lợi nhuận 4 quý từ câu trước trong cùng Caselet, ghi nhanh ra giấy nháp để tái sử dụng cho câu sau tiết kiệm 30 giây!',
+  },
+  {
+    id: 'num_c5_q3',
+    category: 'numerical',
+    caseletId: 'c5',
+    caseletLabel: 'Caselet 3/3 • Tài chính SaaS',
+    caseletLabelEn: 'Caselet 3/3 • SaaS Financials',
+    subType: 'Tính ngược phần trăm chiết khấu (Reverse %)',
+    subTypeEn: 'Reverse Percentage (Undiscounted Revenue)',
+    difficulty: 'hard',
+    companyTags: ['SHL Verify G+', 'KPMG', 'Unilever'],
+    recommendedSeconds: 75,
+    chart: C5_VI,
+    chartEn: C5_EN,
+    prompt: 'Trong tổng doanh thu $120 triệu của Quý 4, có $40 triệu đến từ các hợp đồng gia hạn Enterprise đã được chiết khấu 20%. Nếu KHÔNG áp dụng chiết khấu này, tổng doanh thu Quý 4 đã đạt bao nhiêu?',
+    promptEn: 'Of Q4’s $120M revenue, $40M came from Enterprise renewals sold at a 20% seasonal discount. Had this discount not been applied, what would total Q4 revenue have been?',
+    options: ['$130.0 triệu', '$128.0 triệu', '$144.0 triệu', '$150.0 triệu'],
+    optionsEn: ['$130.0 million', '$128.0 million', '$144.0 million', '$150.0 million'],
+    correctIndex: 0,
+    hint: '$40M tương ứng với 80% giá gốc của nhóm hợp đồng gia hạn (không phải cộng 20% của $40M!).',
+    explanation: [
+      '• Doanh thu gia hạn trước chiết khấu 20% = $40M / 0.80 = **$50.0 triệu** (chênh lệch +$10.0 triệu).',
+      '• Tổng doanh thu Quý 4 nếu không chiết khấu = $120M + $10M = **$130.0 triệu**.',
+      '• Bẫy đề: $128.0M là lỗi lấy $40M × 20% = $8M; $150.0M là lỗi chia cả $120M cho 0.80!',
+    ].join('\n'),
+    proTip: 'Đọc kỹ chiết khấu áp dụng trên **toàn bộ doanh thu** hay chỉ trên **một phần doanh thu ($40M)**!',
+  },
+
+  // ---- CASELET 6 (3 linked questions — includes real SHL Cannot Say!) ----
+  {
+    id: 'num_c6_q1',
+    category: 'numerical',
+    caseletId: 'c6',
+    caseletLabel: 'Caselet 1/3 • Digital Marketing Funnel',
+    caseletLabelEn: 'Caselet 1/3 • Digital Marketing Funnel',
+    subType: 'Chi phí mỗi đơn hàng (CPA)',
+    subTypeEn: 'Cost Per Acquisition (CPA)',
+    difficulty: 'easy',
+    companyTags: ['Shopee', 'TikTok', 'Grab', 'Unilever'],
+    recommendedSeconds: 60,
+    table: T6_VI,
+    tableEn: T6_EN,
+    prompt: 'Kênh nào có Chi phí thu hút 1 đơn hàng thành công (CPA = Ngân sách / Số đơn hàng) thấp nhất và bằng bao nhiêu?',
+    promptEn: 'Which channel achieved the lowest Cost Per Acquisition (CPA = Spend / Orders), and what was it?',
+    options: ['Affiliate — $50/đơn', 'Social Video — $60/đơn', 'Search Ads — $75/đơn', 'Affiliate — $55/đơn'],
+    optionsEn: ['Affiliate — $50/order', 'Social Video — $60/order', 'Search Ads — $75/order', 'Affiliate — $55/order'],
+    correctIndex: 0,
+    hint: 'Tính số đơn hàng = Clicks × Conversion Rate của từng kênh trước.',
+    explanation: [
+      '• Search Ads: 60,000 × 4.0% = 2,400 đơn → CPA = $180,000 / 2,400 = $75.',
+      '• Social Video: 160,000 × 2.5% = 4,000 đơn → CPA = $240,000 / 4,000 = $60.',
+      '• Affiliate: 60,000 × 6.0% = 3,600 đơn → CPA = $180,000 / 3,600 = **$50/đơn** (Thấp nhất!).',
+    ].join('\n'),
+    proTip: 'Search Ads và Affiliate có cùng ngân sách ($180k) và cùng số click (60k) → kênh nào có Conversion Rate cao hơn chắc chắn có CPA thấp hơn!',
+  },
+  {
+    id: 'num_c6_q2',
+    category: 'numerical',
+    caseletId: 'c6',
+    caseletLabel: 'Caselet 2/3 • Digital Marketing Funnel',
+    caseletLabelEn: 'Caselet 2/3 • Digital Marketing Funnel',
+    subType: 'CPA Trung bình trọng số (Blended CPA)',
+    subTypeEn: 'Blended CPA (Weighted Average)',
+    difficulty: 'medium',
+    companyTags: ['SHL Verify G+', 'Shopee', 'Grab'],
+    recommendedSeconds: 65,
+    table: T6_VI,
+    tableEn: T6_EN,
+    prompt: 'Chi phí trung bình trên mỗi đơn hàng (Blended CPA) tính gộp trên cả 3 kênh trong tháng 11 là bao nhiêu?',
+    promptEn: 'What was the blended (overall) Cost Per Acquisition across all three channels combined in November?',
+    options: ['$60.00/đơn', '$61.67/đơn', '$58.50/đơn', '$62.50/đơn'],
+    optionsEn: ['$60.00/order', '$61.67/order', '$58.50/order', '$62.50/order'],
+    correctIndex: 0,
+    hint: 'Lấy Tổng ngân sách 3 kênh chia cho Tổng số đơn hàng 3 kênh (không lấy trung bình cộng của $75, $60, $50!).',
+    explanation: [
+      '• Tổng ngân sách = $180k + $240k + $180k = **$600,000**.',
+      '• Tổng đơn hàng = 2,400 + 4,000 + 3,600 = **10,000 đơn**.',
+      '• Blended CPA = $600,000 / 10,000 = **$60.00/đơn**.',
+      '• Bẫy đề: $61.67 là lỗi lấy trung bình cộng (75 + 60 + 50)/3.',
+    ].join('\n'),
+    proTip: 'Trong SHL Numerical, cụm từ **"blended / overall average"** luôn có nghĩa là `Tổng Tử / Tổng Mẫu`, tuyệt đối không lấy trung bình cộng đơn giản!',
+  },
+  {
+    id: 'num_c6_q3',
+    category: 'numerical',
+    caseletId: 'c6',
+    caseletLabel: 'Caselet 3/3 • Digital Marketing Funnel',
+    caseletLabelEn: 'Caselet 3/3 • Digital Marketing Funnel',
+    subType: 'Bẫy Thiếu dữ kiện (SHL Numerical Cannot Say)',
+    subTypeEn: 'Data Sufficiency Trap (Cannot Say)',
+    difficulty: 'hard',
+    companyTags: ['SHL Verify G+', 'McKinsey', 'Big 4'],
+    recommendedSeconds: 55,
+    table: T6_VI,
+    tableEn: T6_EN,
+    prompt: 'Chỉ dựa vào bảng trên, kênh nào mang lại **Tỷ suất doanh thu trên chi phí quảng cáo (ROAS = Tổng doanh thu đơn hàng / Ngân sách)** cao nhất?',
+    promptEn: 'Based strictly on the table above, which channel generated the highest Return on Ad Spend (ROAS = Total Order Revenue / Ad Spend)?',
+    options: [
+      'Không đủ dữ kiện (Cannot Say)',
+      'Affiliate',
+      'Social Video',
+      'Search Ads',
+    ],
+    optionsEn: [
+      'Cannot Say (Insufficient Data)',
+      'Affiliate',
+      'Social Video',
+      'Search Ads',
+    ],
+    correctIndex: 0,
+    hint: 'Để tính ROAS cần biết Tổng doanh thu đơn hàng (= Số đơn hàng × Giá trị đơn hàng trung bình AOV). Bảng có cho AOV không?',
+    explanation: [
+      '• Đáp án là **Không đủ dữ kiện (Cannot Say)**.',
+      '• Bảng chỉ cho Ngân sách, Clicks và Số đơn hàng, **không hề cung cấp Giá trị đơn hàng trung bình (AOV)** của từng kênh.',
+      '• Ví dụ: Search Ads có CPA $75 nhưng nếu đơn hàng Search Ads trị giá $500 còn đơn Affiliate chỉ $100 thì ROAS của Search Ads vẫn cao hơn nhiều!',
+    ].join('\n'),
+    proTip: 'Trong đề SHL Numerical thật, đáp án **"Cannot Say"** xuất hiện ở những câu hỏi đánh vào việc bạn tự giả định "mọi đơn hàng có giá trị như nhau"!',
+    vocabNotes: ['ROAS = Return on Ad Spend', 'AOV = Average Order Value (Giá trị trung bình mỗi đơn hàng)'],
   },
 ];
-
-// Fix Q11 (marketing ROAS) cleanly so Affiliate is uniquely the lowest CPA (50,000 VND/đơn with 6% conversion = 3,000 orders -> 150M / 3,000 = 50,000 VND)!
-STATIC_NUMERICAL_QUESTIONS[10] = {
-  id: 'num_marketing_roas',
-  category: 'numerical',
-  subType: 'Hiệu quả ngân sách Marketing (CPA & Conversion)',
-  difficulty: 'medium',
-  companyTags: ['Shopee', 'Grab', 'TikTok', 'Unilever'],
-  recommendedSeconds: 75,
-  prompt:
-    'Bảng dưới ghi nhận hiệu quả 3 kênh quảng cáo. Kênh nào có **Chi phí thu hút 1 đơn hàng thành công (CPA = Ngân sách / Số đơn hàng)** thấp nhất và bằng bao nhiêu?',
-  table: {
-    title: 'Hiệu suất chiến dịch Digital Ads tháng 11',
-    headers: ['Kênh', 'Ngân sách (triệu VND)', 'Lượt click', 'Tỷ lệ chuyển đổi (%)'],
-    rows: [
-      ['Search Ads', 180, '60,000', '4.0%'],
-      ['Social Video', 240, '160,000', '2.5%'],
-      ['Affiliate', 150, '50,000', '6.0%'],
-    ],
-  },
-  options: [
-    'Affiliate — 50,000 VND/đơn',
-    'Social Video — 60,000 VND/đơn',
-    'Search Ads — 75,000 VND/đơn',
-    'Affiliate — 55,000 VND/đơn',
-  ],
-  correctIndex: 0,
-  hint: 'Số đơn hàng = Lượt click × Tỷ lệ chuyển đổi. Sau đó lấy Ngân sách chia cho Số đơn hàng.',
-  explanation: [
-    '• Search Ads: 60,000 × 4.0% = 2,400 đơn → CPA = 180,000,000 / 2,400 = 75,000 VND/đơn.',
-    '• Social Video: 160,000 × 2.5% = 4,000 đơn → CPA = 240,000,000 / 4,000 = 60,000 VND/đơn.',
-    '• Affiliate: 50,000 × 6.0% = 3,000 đơn → CPA = 150,000,000 / 3,000 = **50,000 VND/đơn** (Thấp nhất!).',
-  ].join('\n'),
-  proTip:
-    'Bỏ 3 số 0 ở cả tử và mẫu ngay từ đầu: 150,000 nghìn / 3 nghìn đơn = 50 nghìn/đơn — gọn sạch và không bao giờ nhầm số 0.',
-};
-
-// Add 1 more high-value banking/CAGR question
-STATIC_NUMERICAL_QUESTIONS.push({
-  id: 'num_compound_deposit',
-  category: 'numerical',
-  subType: 'Tăng trưởng kép nhiều kỳ (Compound Growth)',
-  difficulty: 'hard',
-  companyTags: ['Big 4', 'Banking', 'McKinsey', 'SHL'],
-  recommendedSeconds: 70,
-  prompt:
-    'Doanh thu mảng Cloud của một tập đoàn công nghệ năm 2023 đạt 500 triệu USD. Năm 2024 doanh thu tăng 20%, nhưng sang năm 2025 do tái cơ cấu giá nên giảm 10% so với năm 2024. Doanh thu năm 2025 đạt bao nhiêu và tăng bao nhiêu phần trăm so với năm 2023?',
-  options: [
-    '540 triệu USD (+8.0%)',
-    '550 triệu USD (+10.0%)',
-    '545 triệu USD (+9.0%)',
-    '535 triệu USD (+7.0%)',
-  ],
-  correctIndex: 0,
-  hint: 'Tăng 20% rồi giảm 10% KHÔNG tương đương với tăng ròng 10% (vì mức giảm 10% tính trên nền cao hơn của năm 2024).',
-  explanation: [
-    '• Năm 2024 (+20%): 500 × 1.20 = 600 triệu USD.',
-    '• Năm 2025 (−10% của 600): 600 × 0.90 = **540 triệu USD**.',
-    '• So với năm 2023: (540 − 500) / 500 = 40 / 500 = **+8.0%**.',
-  ].join('\n'),
-  proTip:
-    'Quy tắc nhân liên tiếp: 1.2 × 0.9 = **1.08 → +8%**. Luôn nhân các hệ số (1 ± r), tuyệt đối không cộng trừ trực tiếp hai tỷ lệ phần trăm nối tiếp nhau!',
-});
 
 function randInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -375,13 +648,12 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 /**
- * Dynamic Numerical Generator: ensures unlimited fresh corporate table drills
- * with exact arithmetic verification.
+ * Dynamic Multi-Column Corporate Numerical Generator (Bilingual EN/VI)
  */
-function generateDynamicNumerical(idx: number): Question {
-  const baseA = randInt(4, 12) * 25; // clean multiple of 25: 100..300
-  const baseB = randInt(5, 14) * 20; // 100..280
-  const baseC = randInt(6, 15) * 20; // 120..300
+export function generateDynamicNumerical(difficulty: Difficulty, idx: number): Question {
+  const baseA = randInt(4, 10) * 25;
+  const baseB = randInt(5, 12) * 20;
+  const baseC = randInt(6, 14) * 20;
   const pctA = [12, 16, 20, 24][idx % 4];
   const pctB = [10, 15, 25][idx % 3];
   const pctC = [5, 10, 20][idx % 3];
@@ -396,59 +668,105 @@ function generateDynamicNumerical(idx: number): Question {
   const growthPct = Number(((diff / totalOld) * 100).toFixed(1));
 
   const distractors = new Set<string>([`${growthPct.toFixed(1)}%`]);
-  const offsets = [1.4, -1.6, 2.3, -2.5, 0.9, -0.8];
-  for (const off of offsets) {
-    const val = Math.max(1, growthPct + off).toFixed(1) + '%';
-    distractors.add(val);
+  for (const off of [1.5, -1.6, 2.4, -2.2, 0.9]) {
+    distractors.add(`${Math.max(1, growthPct + off).toFixed(1)}%`);
     if (distractors.size === 4) break;
   }
   const opts = shuffle(Array.from(distractors));
 
+  const tableVi: TableData = {
+    title: 'Doanh số theo phân khúc khách hàng (triệu USD)',
+    headers: ['Phân khúc', 'Năm 2025 ($M)', 'Năm 2026 ($M)'],
+    rows: [
+      ['Enterprise', baseA, newA],
+      ['Mid-Market', baseB, newB],
+      ['SMB', baseC, newC],
+    ],
+  };
+  const tableEn: TableData = {
+    title: 'Annual Revenue by Customer Segment ($M)',
+    headers: ['Segment', 'FY 2025 ($M)', 'FY 2026 ($M)'],
+    rows: [
+      ['Enterprise', baseA, newA],
+      ['Mid-Market', baseB, newB],
+      ['SMB', baseC, newC],
+    ],
+  };
+
   return {
     id: `num_dyn_${Date.now()}_${idx}`,
     category: 'numerical',
-    subType: 'Tăng trưởng tổng hợp danh mục (Luyện không giới hạn)',
-    difficulty: 'medium',
+    subType: 'Tăng trưởng tổng hợp danh mục (Tự sinh)',
+    subTypeEn: 'Combined Segment YoY Growth',
+    difficulty,
     companyTags: ['SHL', 'Big 4', 'Shopee'],
     recommendedSeconds: 70,
+    table: tableVi,
+    tableEn: tableEn,
     prompt:
-      'Bảng dưới cho thấy doanh số 3 dòng sản phẩm của công ty qua 2 năm (triệu USD). Tổng doanh số cả 3 dòng sản phẩm trong năm 2026 tăng xấp xỉ bao nhiêu phần trăm so với năm 2025?',
-    table: {
-      title: 'Doanh số theo dòng sản phẩm (triệu USD)',
-      headers: ['Dòng sản phẩm', 'Năm 2025', 'Năm 2026'],
-      rows: [
-        ['Enterprise', baseA, newA],
-        ['Mid-Market', baseB, newB],
-        ['SMB', baseC, newC],
-      ],
-    },
+      'Tổng doanh số cộng gộp của cả 3 phân khúc trong năm 2026 tăng xấp xỉ bao nhiêu phần trăm so với năm 2025?',
+    promptEn:
+      'By approximately what percentage did combined revenue across all three customer segments increase from FY 2025 to FY 2026?',
     options: opts,
+    optionsEn: opts,
     correctIndex: opts.indexOf(`${growthPct.toFixed(1)}%`),
-    hint: 'Cộng tổng cột Năm 2025 và tổng cột Năm 2026 trước, sau đó tính (Tổng mới − Tổng cũ) / Tổng cũ.',
+    hint: 'Cộng tổng cột FY 2025 và tổng cột FY 2026 trước, rồi tính (Tổng mới − Tổng cũ) / Tổng cũ.',
     explanation: [
-      `• Tổng năm 2025: ${baseA} + ${baseB} + ${baseC} = **${totalOld}** triệu USD.`,
-      `• Tổng năm 2026: ${newA} + ${newB} + ${newC} = **${totalNew}** triệu USD.`,
-      `• Mức tăng tuyệt đối: ${totalNew} − ${totalOld} = +${diff} triệu USD.`,
-      `• Tỷ lệ tăng trưởng chung: ${diff} / ${totalOld} × 100% ≈ **${growthPct.toFixed(1)}%**.`,
+      `• Tổng FY 2025: ${baseA} + ${baseB} + ${baseC} = **${totalOld}M**.`,
+      `• Tổng FY 2026: ${newA} + ${newB} + ${newC} = **${totalNew}M**.`,
+      `• Tăng trưởng tổng hợp: (${totalNew} − ${totalOld}) / ${totalOld} = ${diff} / ${totalOld} ≈ **${growthPct.toFixed(1)}%**.`,
     ].join('\n'),
     proTip:
-      'Đừng cộng riêng % từng dòng rồi chia 3 (trung bình đơn giản) — vì trọng số 3 dòng khác nhau! Luôn tính theo tổng cột.',
+      'Đừng cộng % riêng từng dòng rồi chia 3 — vì trọng số 3 phân khúc khác nhau! Luôn chia chênh lệch tổng cho tổng gốc.',
   };
 }
 
+function shuffleQuestionOptions(q: Question): Question {
+  const indices = q.options.map((_, i) => i);
+  const mixed = shuffle(indices);
+  return {
+    ...q,
+    options: mixed.map((i) => q.options[i]),
+    optionsEn: q.optionsEn ? mixed.map((i) => q.optionsEn![i]) : undefined,
+    correctIndex: mixed.indexOf(q.correctIndex),
+  };
+}
+
+/**
+ * Returns Numerical questions preserving Caselet grouping when difficulty === 'mixed'
+ * (just like real SHL where 1 data table stays on screen for 3 linked questions!).
+ */
 export function getNumericalQuestions(
   count: number,
   difficulty: 'mixed' | Difficulty = 'mixed'
 ): Question[] {
-  const pool =
-    difficulty === 'mixed'
-      ? [...STATIC_NUMERICAL_QUESTIONS]
-      : STATIC_NUMERICAL_QUESTIONS.filter((q) => q.difficulty === difficulty);
-
-  const selected = shuffle(pool).slice(0, count);
-  let dynIdx = 0;
-  while (selected.length < count) {
-    selected.push(generateDynamicNumerical(dynIdx++));
+  if (difficulty === 'mixed') {
+    // Group by caseletId and shuffle caselet order, keeping linked Q1->Q2->Q3 intact!
+    const caseletIds = shuffle(['c1', 'c2', 'c3', 'c4', 'c5', 'c6']);
+    const ordered: Question[] = [];
+    for (const cid of caseletIds) {
+      const group = STATIC_NUMERICAL_QUESTIONS.filter((q) => q.caseletId === cid).map(
+        shuffleQuestionOptions
+      );
+      ordered.push(...group);
+      if (ordered.length >= count) break;
+    }
+    const result = ordered.slice(0, count);
+    let dynIdx = 0;
+    while (result.length < count) {
+      result.push(generateDynamicNumerical('medium', dynIdx++));
+    }
+    return result;
   }
-  return selected;
+
+  const filtered = shuffle(
+    STATIC_NUMERICAL_QUESTIONS.filter((q) => q.difficulty === difficulty)
+  )
+    .map(shuffleQuestionOptions)
+    .slice(0, count);
+  let dynIdx = 0;
+  while (filtered.length < count) {
+    filtered.push(generateDynamicNumerical(difficulty, dynIdx++));
+  }
+  return filtered;
 }

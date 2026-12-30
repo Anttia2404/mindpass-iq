@@ -208,6 +208,31 @@ export const CellSvg: React.FC<{ cell: VisualCell; size?: number; uid: string }>
         </g>
       )}
 
+      {/* Optional 3x3 XOR / Superposition Boolean Grid (Raven's & SHL Hard Matrix) */}
+      {cell.xorGrid && cell.xorGrid.length === 9 && (
+        <g>
+          {cell.xorGrid.map((filled, idx) => {
+            const row = Math.floor(idx / 3);
+            const col = idx % 3;
+            const x = 13 + col * 26;
+            const y = 13 + row * 26;
+            return (
+              <rect
+                key={idx}
+                x={x}
+                y={y}
+                width={22}
+                height={22}
+                rx={4}
+                fill={filled ? '#13051E' : '#F4F0F7'}
+                stroke="#13051E"
+                strokeWidth="2"
+              />
+            );
+          })}
+        </g>
+      )}
+
       {cell.elements.map((el, idx) => {
         let cx = 50;
         let cy = 50;

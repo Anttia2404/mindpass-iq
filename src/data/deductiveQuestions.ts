@@ -4,288 +4,433 @@ export const DEDUCTIVE_QUESTIONS: Question[] = [
   {
     id: 'ded_schedule_1',
     category: 'deductive',
-    subType: 'Xếp lịch & Ràng buộc thứ tự (SHL Deductive)',
+    subType: 'Xếp lịch phỏng vấn (SHL Scheduling)',
+    subTypeEn: 'Interview Scheduling Constraints',
     difficulty: 'medium',
     companyTags: ['SHL Verify G+', 'Shopee', 'Grab'],
     recommendedSeconds: 70,
     prompt:
-      '5 ứng viên An, Bình, Chi, Dũng, Em phỏng vấn lần lượt vào 5 khung giờ từ 9h đến 13h (mỗi người 1 tiếng), thỏa mãn:\n1. Chi phỏng vấn ngay trước Dũng.\n2. An không phỏng vấn lúc 9h và cũng không phải người cuối cùng.\n3. Bình phỏng vấn lúc 11h.\n4. Em phỏng vấn sau Dũng.\n\nHỏi ai phỏng vấn lúc **9h sáng**?',
-    options: ['Chi', 'Dũng', 'An', 'Không đủ dữ kiện để xác định'],
+      '5 ứng viên An, Bình, Chi, Dũng, Em phỏng vấn lần lượt vào 5 khung giờ 9h, 10h, 11h, 12h, 13h:\n1. Chi phỏng vấn ngay trước Dũng.\n2. An không phỏng vấn lúc 9h và không phải người cuối cùng.\n3. Bình phỏng vấn lúc 11h.\n4. Em phỏng vấn sau Dũng.\n\nAi phỏng vấn lúc **9h sáng**?',
+    promptEn:
+      'Five candidates—Alex, Ben, Chloe, Dan, and Eva—have consecutive 1-hour interviews at 9:00, 10:00, 11:00, 12:00, and 13:00:\n1. Chloe interviews immediately before Dan.\n2. Alex interviews neither at 9:00 nor at 13:00.\n3. Ben interviews at 11:00.\n4. Eva interviews sometime after Dan.\n\nWho interviews at **9:00 AM**?',
+    options: ['Chi', 'Dũng', 'An', 'Không đủ dữ kiện'],
+    optionsEn: ['Chloe', 'Dan', 'Alex', 'Cannot be determined'],
     correctIndex: 0,
-    hint: 'Vẽ nhanh 5 ô: [9h] [10h] [11h=Bình] [12h] [13h]. Đặt cặp liền kề (Chi, Dũng) sao cho vẫn còn chỗ sau Dũng cho Em.',
+    hint: 'Vẽ 5 ô [9h] [10h] [11h=Ben] [12h] [13h]. Đặt khối liền kề (Chloe–Dan) sao cho Eva vẫn còn chỗ đứng sau Dan.',
     explanation: [
-      '• Ta có 5 vị trí: 9h (1), 10h (2), 11h (3 = Bình), 12h (4), 13h (5).',
-      '• Cặp (Chi – Dũng) phải đứng liền nhau nên chỉ có thể ở (1–2) hoặc (4–5).',
-      '• Vì Em phải phỏng vấn SAU Dũng (điều kiện 4), nên Dũng không thể ở vị trí 5 (13h).',
-      '• Vậy (Chi – Dũng) bắt buộc ở **9h và 10h**! (Khi đó An ở 12h và Em ở 13h, thỏa mãn mọi điều kiện).',
-      '• Kết luận: **Chi** phỏng vấn lúc 9h sáng.',
+      '• Cố định 11h = Bình (Ben). Khối liền kề (Chi–Dũng / Chloe–Dan) chỉ có thể vào (9h–10h) hoặc (12h–13h).',
+      '• Vì Em (Eva) phải phỏng vấn SAU Dũng (Dan) ⇒ Dũng không thể ở 13h.',
+      '• Suy ra (Chi–Dũng) bắt buộc ở **9h và 10h** (An ở 12h, Em ở 13h).',
+      '• Vậy **Chi (Chloe)** phỏng vấn lúc 9h sáng!',
     ].join('\n'),
-    proTip:
-      'Với bài toán xếp lịch SHL, luôn cố định **mốc cứng trước** (11h = Bình), rồi đặt **khối dính liền** (Chi–Dũng) vào các khe trống còn lại!',
+    proTip: 'Với SHL Scheduling, luôn đặt mốc cứng (11h=Ben) trước, rồi nhét khối liền kề vào khe trống!',
   },
   {
     id: 'ded_contrapositive_1',
     category: 'deductive',
     subType: 'Logic Điều kiện & Phản đảo (If-Then)',
+    subTypeEn: 'Conditional Logic & Contrapositive',
     difficulty: 'easy',
-    companyTags: ['SHL', 'Big 4', 'Tech Aptitude'],
+    companyTags: ['SHL Verify G+', 'Big 4', 'Tech'],
     recommendedSeconds: 45,
     prompt:
-      'Cho hai phát biểu hoàn toàn đúng:\n• Nếu dự án hoàn thành đúng hạn, toàn đội sẽ nhận thưởng quý.\n• Minh không nhận được thưởng quý.\n\nKết luận nào sau đây **chắc chắn đúng**?',
+      'Cho hai tiền đề đúng:\n• Nếu dự án hoàn thành đúng hạn, toàn bộ thành viên trong đội sẽ nhận thưởng quý.\n• Minh là thành viên của đội và Minh không nhận được thưởng quý.\n\nKết luận nào **CHẮC CHẮN ĐÚNG**?',
+    promptEn:
+      'Assume both premises are true:\n• If the project finishes on schedule, every team member receives a quarterly bonus.\n• Mark is a member of the team and did not receive a quarterly bonus.\n\nWhich conclusion **MUST be true**?',
     options: [
-      'Dự án đã không hoàn thành đúng hạn (nếu Minh thuộc đội dự án).',
-      'Minh đã làm việc kém hiệu quả.',
-      'Toàn đội đều không hoàn thành KPI cá nhân.',
-      'Nếu dự án hoàn thành đúng hạn thì chỉ một số người được thưởng.',
+      'Dự án đã không hoàn thành đúng hạn.',
+      'Minh không đạt KPI cá nhân.',
+      'Không thành viên nào trong đội làm việc chăm chỉ.',
+      'Một số thành viên khác vẫn nhận được thưởng dù dự án trễ hạn.',
+    ],
+    optionsEn: [
+      'The project did not finish on schedule.',
+      'Mark failed to meet his individual KPIs.',
+      'None of the team members worked efficiently.',
+      'Other team members still received bonuses despite delays.',
     ],
     correctIndex: 0,
-    hint: 'Áp dụng quy tắc phản đảo: (A → B) tương đương logic với (¬B → ¬A).',
+    hint: 'Áp dụng phản đảo: (A → B) ⇔ (¬B → ¬A).',
     explanation: [
-      '• Mệnh đề gốc: `Đúng hạn (A) → Toàn đội nhận thưởng (B)`.',
-      '• Mệnh đề phản đảo (tương đương 100%): `Có người trong đội không nhận thưởng (¬B) → Dự án không đúng hạn (¬A)`.',
-      '• Các phương án khác đều tự suy diễn thêm nguyên nhân ("làm việc kém", "KPI cá nhân") không hề có trong tiền đề.',
+      '• Mệnh đề gốc: `Đúng hạn (A) → Mọi thành viên nhận thưởng (B)`.',
+      '• Vì Minh (thuộc đội) không nhận thưởng (¬B) ⇒ theo phản đảo chắc chắn **Dự án không hoàn thành đúng hạn (¬A)**.',
     ].join('\n'),
-    proTip:
-      'Nhớ công thức vàng: `A → B` CHỈ suy ra được `¬B → ¬A`. Tuyệt đối không bao giờ suy ra `B → A` hay `¬A → ¬B`!',
+    proTip: 'Ghi nhớ: `A → B` CHỈ cho phép suy ra `¬B → ¬A`. Không bao giờ suy diễn thêm nguyên nhân bên ngoài!',
   },
   {
     id: 'ded_syllogism_1',
     category: 'deductive',
-    subType: 'Tam đoạn luận (Syllogism & Biểu đồ Venn)',
+    subType: 'Tam đoạn luận (Syllogism)',
+    subTypeEn: 'Syllogistic Deduction',
     difficulty: 'medium',
     companyTags: ['SHL', 'PwC', 'Deloitte', 'Banking'],
     recommendedSeconds: 55,
     prompt:
-      'Giả sử hai tiền đề sau là đúng:\n1. Tất cả các chuyên viên phân tích dữ liệu (Data Analyst) tại công ty đều thành thạo SQL.\n2. Một số nhân viên phòng Marketing thành thạo SQL.\n\nKết luận nào sau đây **chắc chắn đúng**?',
+      'Cho hai tiền đề đúng:\n1. Tất cả Data Analyst tại công ty đều thành thạo SQL.\n2. Một số nhân viên phòng Marketing thành thạo SQL.\n\nKết luận nào **CHẮC CHẮN ĐÚNG**?',
+    promptEn:
+      'Assume both statements are true:\n1. All Data Analysts at the firm are proficient in SQL.\n2. Some Marketing staff are proficient in SQL.\n\nWhich statement **MUST be true**?',
     options: [
       'Không thể kết luận chắc chắn có nhân viên Marketing nào là Data Analyst hay không.',
-      'Một số nhân viên phòng Marketing là Data Analyst.',
-      'Tất cả những người thành thạo SQL đều là Data Analyst.',
-      'Không có nhân viên phòng Marketing nào là Data Analyst.',
+      'Một số nhân viên Marketing là Data Analyst.',
+      'Tất cả người thành thạo SQL đều là Data Analyst.',
+      'Không có nhân viên Marketing nào là Data Analyst.',
+    ],
+    optionsEn: [
+      'It cannot be determined whether any Marketing staff are Data Analysts.',
+      'Some Marketing staff are Data Analysts.',
+      'Everyone proficient in SQL is a Data Analyst.',
+      'No Marketing staff are Data Analysts.',
     ],
     correctIndex: 0,
-    hint: 'Vẽ vòng tròn lớn "Thành thạo SQL", bên trong chứa vòng tròn "Data Analyst". Vòng "Marketing" cắt vòng "SQL" — liệu nó có bắt buộc cắt "Data Analyst" không?',
+    hint: 'Vẽ biểu đồ Venn: vòng Data Analyst nằm trong vòng SQL; vòng Marketing cắt vòng SQL nhưng chưa chắc chạm vào vòng Data Analyst.',
     explanation: [
-      '• Data Analyst ⊂ (Người thành thạo SQL).',
-      '• Marketing ∩ (Người thành thạo SQL) ≠ ∅.',
-      '• Phần giao giữa Marketing và SQL hoàn toàn có thể nằm **bên ngoài** tập Data Analyst, hoặc nằm **bên trong** tập Data Analyst.',
-      '• Do đó, không có bằng chứng logic chắc chắn để khẳng định hay phủ định mối quan hệ giữa Marketing và Data Analyst.',
+      '• `Data Analyst ⊂ SQL` và `Marketing ∩ SQL ≠ ∅`.',
+      '• Phần giao `Marketing ∩ SQL` có thể nằm hoàn toàn ngoài `Data Analyst`, hoặc cắt vào trong `Data Analyst` → không thể kết luận chắc chắn.',
     ].join('\n'),
-    proTip:
-      'Lỗi tư duy phổ biến nhất trong tam đoạn luận là "Middle Term Fallacy" (A ⊂ B và C cắt B ≠> C cắt A). Luôn vẽ nháp 2 kịch bản Venn tách rời nhau để thử bẻ gãy kết luận!',
+    proTip: 'Ngụy biện phổ biến nhất (Undistributed Middle): A ⊂ B và C cắt B không bao giờ đảm bảo C cắt A!',
   },
   {
     id: 'ded_sprint_order',
     category: 'deductive',
-    subType: 'Ràng buộc phụ thuộc (Project Dependencies)',
+    subType: 'Thứ tự phụ thuộc Sprint (Dependencies)',
+    subTypeEn: 'Project Sprint Dependencies',
     difficulty: 'hard',
     companyTags: ['Google', 'Shopee', 'Grab', 'McKinsey'],
     recommendedSeconds: 75,
     prompt:
-      'Một nhóm sản phẩm cần triển khai 5 tính năng A, B, C, D, E tuần tự (mỗi tuần 1 tính năng, từ Tuần 1 đến Tuần 5):\n• A phải xong trước B và C.\n• D phải làm ngay sau C.\n• E không được làm ở Tuần 1 và phải xong trước D.\n\nNếu B được làm ở **Tuần 2**, tính năng nào chắc chắn làm ở **Tuần 5**?',
+      '5 tính năng A, B, C, D, E được triển khai lần lượt từ Tuần 1 đến Tuần 5 (mỗi tuần 1 tính năng):\n• A phải xong trước cả B và C.\n• D phải làm ngay sau C.\n• E không làm ở Tuần 1 và phải xong trước D.\n\nNếu B được triển khai ở **Tuần 2**, tính năng nào chắc chắn làm ở **Tuần 5**?',
+    promptEn:
+      'Five features (A, B, C, D, E) must be released sequentially from Week 1 to Week 5 (one per week):\n• A must be completed before both B and C.\n• D must be released immediately after C.\n• E cannot be in Week 1 and must be completed before D.\n\nIf B is released in **Week 2**, which feature MUST be released in **Week 5**?',
     options: ['D', 'E', 'C', 'Không xác định được'],
+    optionsEn: ['D', 'E', 'C', 'Cannot be determined'],
     correctIndex: 0,
-    hint: 'A phải trước B (Tuần 2) ⇒ A chắc chắn ở Tuần 1! Còn lại 3 vị trí (3, 4, 5) cho C, D, E với cặp liền kề (C-D) và E đứng trước D.',
+    hint: 'B ở Tuần 2 và A trước B ⇒ A = Tuần 1. Còn Tuần 3, 4, 5 cho khối (C–D) và E đứng trước D.',
     explanation: [
-      '• Vì B ở Tuần 2 và A phải xong trước B ⇒ **A = Tuần 1**.',
-      '• Còn lại Tuần 3, 4, 5 cho 3 tính năng C, D, E.',
-      '• Vì C và D phải liền kề (C rồi ngay sau là D), đồng thời E phải xong TRƯỚC D ⇒ E không thể đứng ở Tuần 5, và cặp (C–D) không thể ở (3–4) vì lúc đó E sẽ ở Tuần 5 (sau D — vô lý!).',
-      '• Suy ra thứ tự duy nhất còn lại là: **E (Tuần 3) → C (Tuần 4) → D (Tuần 5)**.',
+      '• A trước B (Tuần 2) ⇒ **A = Tuần 1**.',
+      '• Còn 3 ô (Tuần 3, 4, 5) cho C, D, E với khối liền kề (C–D) và E đứng trước D.',
+      '• Nếu (C–D) ở (3–4) thì E ở Tuần 5 (sau D — vô lý!).',
+      '• Thứ tự duy nhất: **E (Tuần 3) → C (Tuần 4) → D (Tuần 5)**.',
     ].join('\n'),
-    proTip:
-      'Khi bài toán có ràng buộc "đứng trước X" + "cặp liền kề Y–X", hãy thử đặt X sớm nhất có thể — bạn sẽ thấy ngay phương án duy nhất tồn tại!',
+    proTip: 'Khối dính liền (C–D) + ràng buộc "E trước D" lập tức khóa cứng vị trí của D về cuối!',
   },
   {
-    id: 'ded_seating_round',
+    id: 'ded_floors_1',
     category: 'deductive',
-    subType: 'Sắp xếp vị trí & Loại trừ',
+    subType: 'Phân bổ tầng phòng ban (Office Allocation)',
+    subTypeEn: 'Office Floor Allocation',
     difficulty: 'medium',
-    companyTags: ['SHL', 'Unilever', 'KPMG'],
-    recommendedSeconds: 70,
+    companyTags: ['SHL Verify G+', 'Unilever', 'KPMG'],
+    recommendedSeconds: 60,
     prompt:
-      'Bốn phòng ban Tài chính, Nhân sự, Pháp chế và Công nghệ nằm ở 4 tầng liên tiếp từ Tầng 1 đến Tầng 4 của một tòa nhà:\n1. Công nghệ nằm cao hơn Nhân sự đúng 2 tầng.\n2. Pháp chế không nằm ở Tầng 1.\n3. Tài chính nằm ngay dưới Pháp chế.\n\nPhòng **Tài chính** nằm ở tầng nào?',
-    options: ['Tầng 2', 'Tầng 1', 'Tầng 3', 'Tầng 4'],
+      '4 phòng ban Tài chính, Nhân sự, Pháp chế và Công nghệ nằm ở 4 tầng khác nhau từ Tầng 1 đến Tầng 4:\n1. Tài chính nằm ngay dưới Pháp chế.\n2. Công nghệ không nằm ở Tầng 1.\n3. Nhân sự nằm ở tầng cao hơn Pháp chế.\n\nPhòng **Pháp chế** chắc chắn nằm ở tầng nào?',
+    promptEn:
+      'Four departments—Finance, HR, Legal, and Tech—occupy Floors 1 to 4 (one per floor):\n1. Finance is on the floor immediately below Legal.\n2. Tech is not on Floor 1.\n3. HR is on a higher floor than Legal.\n\nWhich floor MUST **Legal** occupy?',
+    options: ['Tầng 2', 'Tầng 3', 'Tầng 1', 'Không đủ dữ kiện'],
+    optionsEn: ['Floor 2', 'Floor 3', 'Floor 1', 'Cannot be determined'],
     correctIndex: 0,
-    hint: 'Công nghệ cao hơn Nhân sự đúng 2 tầng ⇒ cặp (Nhân sự, Công nghệ) chỉ có thể là (1, 3) hoặc (2, 4).',
+    hint: 'Từ (1) và (3): HR > Legal > Finance. Nếu Finance ở Tầng 2 thì ai bị đẩy xuống Tầng 1?',
     explanation: [
-      '• Trường hợp 1: Nhân sự = Tầng 1, Công nghệ = Tầng 3. Khi đó 2 tầng trống là Tầng 2 và Tầng 4 (không liền kề nhau!) → Không thể xếp cặp liền kề (Tài chính ngay dưới Pháp chế) ⇒ Loại!',
-      '• Trường hợp 2: Nhân sự = Tầng 2, Công nghệ = Tầng 4? Khoan — nếu Nhân sự = 2, Công nghệ = 4 thì 2 tầng trống là 1 và 3 (cũng không liền kề!).',
-      '• Kiểm tra lại! Nếu Tài chính ngay dưới Pháp chế thì 2 tầng trống PHẢI liền kề nhau!',
+      '• Thứ tự từ dưới lên của 3 phòng: `Finance (ngay dưới) Legal < HR`.',
+      '• Nếu Finance = Tầng 2 ⇒ Legal = 3, HR = 4 ⇒ Tech buộc xuống Tầng 1 (vi phạm điều kiện 2!).',
+      '• Do đó **Finance = Tầng 1** và **Legal (Pháp chế) = Tầng 2** chắc chắn 100%!',
     ].join('\n'),
-    proTip: 'Luôn kiểm tra tính khả thi của các ô trống liên tiếp.',
+    proTip: 'Dùng phương pháp phản chứng nhanh: thử đẩy cụm lên Tầng 2 thấy mâu thuẫn → chốt ngay Tầng 1–2!',
   },
   {
     id: 'ded_truth_liar',
     category: 'deductive',
-    subType: 'Suy luận phản chứng (Đúng/Sai)',
+    subType: 'Suy luận phản chứng (Nói thật / Nói dối)',
+    subTypeEn: 'Truth-Teller & Contradiction Logic',
     difficulty: 'hard',
     companyTags: ['McKinsey', 'BCG', 'Tech Interviews'],
     recommendedSeconds: 75,
     prompt:
-      'Trong cuộc kiểm toán nội bộ, chỉ có **duy nhất 1** trong 3 phòng ban (Kho vận, Kế toán, Mua hàng) để thất thoát chứng từ. Trưởng 3 bộ phận khai như sau:\n• Kho vận: "Phòng Mua hàng đã làm thất thoát."\n• Kế toán: "Phòng tôi không làm thất thoát."\n• Mua hàng: "Trưởng phòng Kho vận nói dối."\n\nBiết rằng chỉ có **đúng 1 người nói thật** và 2 người nói dối. Phòng nào đã làm thất thoát chứng từ?',
+      'Chỉ có **duy nhất 1** trong 3 phòng (Kho vận, Kế toán, Mua hàng) làm thất thoát chứng từ. Ba trưởng phòng khai:\n• Kho vận: "Phòng Mua hàng đã làm thất thoát."\n• Kế toán: "Phòng tôi không làm thất thoát."\n• Mua hàng: "Trưởng phòng Kho vận nói dối."\n\nBiết có **đúng 1 người nói thật** và 2 người nói dối. Phòng nào làm thất thoát?',
+    promptEn:
+      'Exactly **one** of three departments—Logistics, Accounting, or Procurement—lost an audit file. Their heads state:\n• Logistics: "Procurement lost the file."\n• Accounting: "My department did not lose the file."\n• Procurement: "The head of Logistics is lying."\n\nIf **exactly one** head is telling the truth, which department lost the file?',
     options: ['Phòng Kế toán', 'Phòng Kho vận', 'Phòng Mua hàng', 'Không đủ dữ kiện'],
+    optionsEn: ['Accounting', 'Logistics', 'Procurement', 'Cannot be determined'],
     correctIndex: 0,
-    hint: 'Chú ý hai câu nói đối nghịch hoàn toàn nhau (Kho vận vs Mua hàng): chắc chắn có đúng 1 người nói thật và 1 người nói dối trong cặp này!',
+    hint: 'Lời khai của Kho vận và Mua hàng phủ định trực tiếp nhau → chắc chắn có đúng 1 người nói thật nằm trong cặp này!',
     explanation: [
-      '• Lời khai của **Kho vận** ("Mua hàng làm") và **Mua hàng** ("Kho vận nói dối") mâu thuẫn trực tiếp nhau → Chắc chắn có **đúng 1 người nói thật** nằm trong cặp này.',
-      '• Vì toàn bộ 3 người chỉ có duy nhất 1 người nói thật ⇒ **Kế toán bắt buộc phải nói dối**!',
-      '• Kế toán nói: "Phòng tôi không làm thất thoát" là SAI ⇒ **Phòng Kế toán chính là nơi làm thất thoát chứng từ**.',
-      '• Kiểm tra lại: Nếu Kế toán làm → Kho vận nói dối, Kế toán nói dối, Mua hàng nói thật (đúng 1 người nói thật — khớp 100%!).',
+      '• Kho vận và Mua hàng mâu thuẫn trực tiếp ⇒ **đúng 1 người nói thật** nằm trong hai người này.',
+      '• Vì cả 3 chỉ có 1 người nói thật ⇒ **Kế toán bắt buộc nói dối**!',
+      '• Kế toán nói "Phòng tôi không làm" là SAI ⇒ **Phòng Kế toán (Accounting)** chính là nơi làm thất thoát.',
     ].join('\n'),
-    proTip:
-      'Tuyệt chiêu bài toán Nói thật / Nói dối: Tìm ngay **cặp phát biểu phủ định nhau**! Cặp đó sẽ "hút" mất 1 suất nói thật (hoặc nói dối), giúp bạn lập tức suy ra tính đúng/sai của người thứ 3!',
+    proTip: 'Luôn săn tìm **cặp phát biểu phủ định nhau** để khóa 1 suất nói thật và bẻ gãy bài toán trong 15 giây!',
   },
   {
-    id: 'ded_calendar_work',
+    id: 'ded_team_selection',
     category: 'deductive',
-    subType: 'Lịch trực & Ràng buộc đa điều kiện (SHL Interactive)',
+    subType: 'Chuỗi phản đảo chọn nhóm (SHL Selection)',
+    subTypeEn: 'Team Selection Chain Deduction',
     difficulty: 'medium',
     companyTags: ['SHL Verify G+', 'Deloitte', 'EY'],
     recommendedSeconds: 65,
     prompt:
-      'Công ty cần chọn một nhóm gồm **3 người** từ 5 nhân viên: Hà, Khang, Linh, Nam, Phương đi công tác, thỏa mãn:\n• Nếu chọn Hà thì bắt buộc phải chọn Khang.\n• Linh và Nam không thể đi cùng nhau.\n• Nếu chọn Phương thì không được chọn Khang.\n\nNếu **Phương** chắc chắn có mặt trong nhóm công tác, ai sau đây **CHẮC CHẮN KHÔNG** được chọn?',
+      'Cần chọn nhóm 3 người từ 6 nhân viên: Hà, Khang, Linh, Minh, Nam, Phương đi công tác:\n• Nếu chọn Hà thì bắt buộc chọn Khang.\n• Linh và Nam không thể đi cùng nhau.\n• Nếu chọn Phương thì không được chọn Khang.\n\nNếu **Phương** chắc chắn có mặt, ai **CHẮC CHẮN KHÔNG** được chọn?',
+    promptEn:
+      'A 3-person travel team is selected from six staff (Hannah, Kevin, Liam, Maya, Noah, Priya):\n• If Hannah is selected, Kevin must also be selected.\n• Liam and Noah cannot both be selected.\n• If Priya is selected, Kevin cannot be selected.\n\nIf **Priya** is definitely selected, who **CANNOT** be on the team?',
     options: ['Cả Hà và Khang', 'Chỉ có Khang', 'Chỉ có Linh', 'Cả Hà và Nam'],
+    optionsEn: ['Both Hannah and Kevin', 'Only Kevin', 'Only Liam', 'Both Hannah and Noah'],
     correctIndex: 0,
-    hint: 'Đi theo chuỗi hệ quả từ Phương → Khang → phản đảo của điều kiện Hà.',
+    hint: 'Đi theo chuỗi: Priya → ¬Kevin → áp dụng phản đảo của (Hannah → Kevin).',
     explanation: [
-      '• Bước 1: Chọn Phương ⇒ **Không chọn Khang** (điều kiện 3).',
-      '• Bước 2: Điều kiện 1 là `Hà → Khang`, phản đảo là `Không Khang → Không Hà`.',
-      '• Do đó cả **Khang và Hà** đều chắc chắn bị loại!',
-      '• (Nhóm 3 người khi đó thậm chí không thể chọn đủ từ {Phương, Linh, Nam} nếu Linh và Nam không đi cùng — nhưng câu hỏi chỉ hỏi ai chắc chắn không được chọn từ điều kiện kéo theo: cả Hà và Khang đều chắc chắn bị loại!).',
+      '• Chọn Phương (Priya) ⇒ **Không chọn Khang (Kevin)**.',
+      '• Từ `Hà → Khang` suy ra phản đảo `¬Khang → ¬Hà`.',
+      '• Vậy **cả Hà và Khang** đều chắc chắn bị loại!',
     ].join('\n'),
-    proTip:
-      'Chú ý: Luôn kiểm tra cả chuỗi phản đảo (chain contrapositive). Nhiều ứng viên chỉ dừng ở "Không chọn Khang" mà quên mất "Không Khang ⇒ Không Hà"!',
+    proTip: 'Đừng bao giờ dừng lại ở bước 1! Luôn nối tiếp hệ quả vào điều kiện chứa cùng nhân vật đó.',
   },
   {
     id: 'ded_ranking_kpi',
     category: 'deductive',
-    subType: 'So sánh thứ bậc (Ranking Logic)',
+    subType: 'Xếp hạng chuỗi bất đẳng thức (Ranking)',
+    subTypeEn: 'Comparative Ranking Logic',
     difficulty: 'easy',
     companyTags: ['SHL', 'Shopee', 'Banking'],
     recommendedSeconds: 45,
     prompt:
-      'Về doanh số quý 4 của 5 chi nhánh:\n• Chi nhánh Đà Nẵng cao hơn Cần Thơ nhưng thấp hơn Hải Phòng.\n• Chi nhánh TP.HCM cao hơn Hà Nội.\n• Chi nhánh Hải Phòng thấp hơn Hà Nội.\n\nChi nhánh nào đứng **thứ 3 từ trên xuống** về doanh số?',
+      'Về doanh số quý 4 của 5 chi nhánh:\n• Đà Nẵng cao hơn Cần Thơ nhưng thấp hơn Hải Phòng.\n• TP.HCM cao hơn Hà Nội.\n• Hải Phòng thấp hơn Hà Nội.\n\nChi nhánh nào đứng **thứ 3 từ trên xuống**?',
+    promptEn:
+      'Regarding Q4 sales across five regional branches:\n• Branch C outperformed Branch E, but trailed Branch B.\n• Branch A outperformed Branch D.\n• Branch B trailed Branch D.\n\nWhich branch ranked **third highest** in Q4 sales?',
     options: ['Hải Phòng', 'Hà Nội', 'Đà Nẵng', 'Cần Thơ'],
+    optionsEn: ['Branch B', 'Branch D', 'Branch C', 'Branch E'],
     correctIndex: 0,
-    hint: 'Ghép 2 chuỗi bất đẳng thức lại thành 1 chuỗi duy nhất từ cao đến thấp.',
+    hint: 'Ghép 2 chuỗi bất đẳng thức: (A > D > B) và (B > C > E).',
     explanation: [
-      '• Chuỗi 1: Hải Phòng > Đà Nẵng > Cần Thơ.',
-      '• Chuỗi 2: TP.HCM > Hà Nội > Hải Phòng.',
-      '• Ghép hoàn chỉnh từ cao → thấp: **TP.HCM (1) > Hà Nội (2) > Hải Phòng (3) > Đà Nẵng (4) > Cần Thơ (5)**.',
-      '• Vậy đứng thứ 3 từ trên xuống là **Hải Phòng**.',
+      '• Chuỗi hoàn chỉnh từ cao → thấp: **TP.HCM (A) > Hà Nội (D) > Hải Phòng (B) > Đà Nẵng (C) > Cần Thơ (E)**.',
+      '• Đứng thứ 3 từ trên xuống là **Hải Phòng (Branch B)**.',
     ].join('\n'),
-    proTip:
-      'Viết nhanh bằng ký hiệu viết tắt 1–2 chữ cái kèm dấu `>` (`HCM > HN > HP > DN > CT`) trên giấy nháp để không bị nhầm thứ tự "từ trên xuống" vs "từ dưới lên".',
+    proTip: 'Ghi nhanh chuỗi `A > D > B > C > E` trên giấy nháp để không nhầm thứ 3 từ trên xuống vs từ dưới lên.',
   },
   {
-    id: 'ded_budget_rule',
+    id: 'ded_policy_approval',
     category: 'deductive',
-    subType: 'Quy tắc chính sách nội bộ (Policy Deduction)',
+    subType: 'Quy tắc phê duyệt nội bộ (Policy Rules)',
+    subTypeEn: 'Corporate Approval Policy',
     difficulty: 'medium',
     companyTags: ['Big 4', 'SHL', 'P&G', 'Unilever'],
     recommendedSeconds: 60,
     prompt:
-      'Chính sách phê duyệt mua sắm của tập đoàn quy định:\n1. Mọi khoản chi trên 50 triệu VND đều cần chữ ký Giám đốc Tài chính (CFO).\n2. Khoản chi cho thiết bị CNTT dưới 100 triệu VND chỉ cần Trưởng phòng IT duyệt nếu thuộc ngân sách năm đã phê duyệt.\n3. Quy tắc (2) là ngoại lệ duy nhất không cần chữ ký CFO đối với khoản chi trên 50 triệu VND.\n\nPhòng Marketing mua phần mềm quảng cáo trị giá 70 triệu VND nằm trong ngân sách năm đã phê duyệt. Khoản chi này cần gì?',
+      'Chính sách phê duyệt chi tiêu quy định:\n1. Mọi khoản chi trên $5,000 đều cần chữ ký CFO.\n2. Khoản chi cho **phần cứng IT** dưới $10,000 chỉ cần Giám đốc IT duyệt nếu nằm trong ngân sách năm.\n3. Quy tắc (2) là ngoại lệ duy nhất cho các khoản chi trên $5,000.\n\nPhòng Marketing mua **phần mềm quảng cáo** trị giá $7,000 nằm trong ngân sách năm. Khoản chi này cần gì?',
+    promptEn:
+      'Company procurement policy states:\n1. All purchases above $5,000 require CFO sign-off.\n2. Purchases of **IT hardware** under $10,000 require only IT Director approval if within the annual budget.\n3. Rule (2) is the sole exception to Rule (1).\n\nMarketing buys **$7,000 of advertising software** within its annual budget. What approval is required?',
     options: [
-      'Cần chữ ký của Giám đốc Tài chính (CFO).',
-      'Chỉ cần Trưởng phòng IT duyệt vì dưới 100 triệu và thuộc ngân sách năm.',
-      'Chỉ cần Trưởng phòng Marketing duyệt vì nằm trong ngân sách năm.',
-      'Không thể phê duyệt vì vượt quá 50 triệu.',
+      'Cần chữ ký của CFO.',
+      'Chỉ cần Giám đốc IT duyệt vì dưới $10,000 và trong ngân sách.',
+      'Chỉ cần Giám đốc Marketing duyệt vì trong ngân sách.',
+      'Không thể phê duyệt vì vượt $5,000.',
+    ],
+    optionsEn: [
+      'CFO sign-off is required.',
+      'Only IT Director approval, as it is under $10,000 and budgeted.',
+      'Only Marketing Director approval, as it is within budget.',
+      'The purchase cannot be approved because it exceeds $5,000.',
     ],
     correctIndex: 0,
-    hint: 'Đọc thật kỹ phạm vi ngoại lệ ở quy tắc (2): "thiết bị CNTT" (hardware/IT equipment) so với "phần mềm quảng cáo" của phòng Marketing.',
+    hint: 'So sánh "phần cứng IT" (IT hardware) với "phần mềm quảng cáo" (advertising software).',
     explanation: [
-      '• Khoản chi 70 triệu > 50 triệu → rơi vào quy tắc (1): mặc định cần chữ ký CFO.',
-      '• Kiểm tra ngoại lệ (2): chỉ áp dụng cho **thiết bị CNTT** dưới 100 triệu. "Phần mềm quảng cáo" của Marketing không phải thiết bị CNTT.',
-      '• Quy tắc (3) khẳng định (2) là ngoại lệ duy nhất ⇒ Khoản chi này bắt buộc **cần chữ ký CFO**.',
+      '• $7,000 > $5,000 → mặc định rơi vào quy tắc (1): cần CFO.',
+      '• Ngoại lệ duy nhất (2) chỉ áp dụng cho **phần cứng IT**, không áp dụng cho phần mềm quảng cáo.',
+      '• Kết luận: Bắt buộc **cần chữ ký CFO**.',
     ].join('\n'),
-    proTip:
-      'Đây là dạng câu rất phổ biến ở SHL Deductive & Big 4: đọc từng chữ điều kiện ngoại lệ (thiết bị vs phần mềm, trong vs ngoài ngân sách).',
+    proTip: 'Trong SHL Policy Deduction, từng tính từ nhỏ (`hardware` vs `software`, `sole exception`) quyết định đáp án!',
   },
   {
-    id: 'ded_necessary_sufficient',
+    id: 'ded_only_if',
     category: 'deductive',
-    subType: 'Điều kiện cần vs Điều kiện đủ',
+    subType: 'Điều kiện cần vs Điều kiện đủ (Only If)',
+    subTypeEn: 'Necessary vs. Sufficient Condition',
     difficulty: 'hard',
     companyTags: ['McKinsey', 'BCG', 'SHL', 'Google'],
     recommendedSeconds: 60,
     prompt:
-      'Quy định tuyển dụng chương trình Management Trainee ghi rõ: "**Chỉ những** ứng viên đạt tối thiểu IELTS 7.0 mới được vào vòng phỏng vấn cuối cùng."\n\nDựa duy nhất trên câu này, phát biểu nào sau đây **CHẮC CHẮN ĐÚNG**?',
+      'Quy định tuyển dụng ghi: "**Chỉ những** ứng viên đạt tối thiểu IELTS 7.0 mới được mời vào vòng phỏng vấn cuối."\n\nPhát biểu nào **CHẮC CHẮN ĐÚNG**?',
+    promptEn:
+      'Recruitment policy states: "**Only** candidates who score at least 7.0 on IELTS are invited to the final interview."\n\nBased solely on this rule, which statement **MUST be true**?',
     options: [
-      'Nếu Tuấn đã được vào vòng phỏng vấn cuối cùng, chắc chắn Tuấn đạt tối thiểu IELTS 7.0.',
-      'Nếu Lan đạt IELTS 8.0, chắc chắn Lan sẽ được vào vòng phỏng vấn cuối cùng.',
-      'Ứng viên nào không được vào vòng cuối thì chắc chắn có IELTS dưới 7.0.',
-      'IELTS 7.0 là điều kiện đủ để vào vòng phỏng vấn cuối cùng.',
+      'Nếu Tuấn được mời vào vòng cuối, chắc chắn Tuấn đạt tối thiểu IELTS 7.0.',
+      'Nếu Lan đạt IELTS 8.0, chắc chắn Lan được mời vào vòng cuối.',
+      'Ai không vào vòng cuối thì chắc chắn có IELTS dưới 7.0.',
+      'IELTS 7.0 là điều kiện đủ để vào vòng cuối.',
+    ],
+    optionsEn: [
+      'If Tom was invited to the final interview, he scored at least 7.0 on IELTS.',
+      'If Lisa scored 8.0 on IELTS, she will definitely be invited to the final interview.',
+      'Anyone not invited to the final interview must have scored below 7.0.',
+      'Scoring 7.0 on IELTS is a sufficient condition for a final interview.',
     ],
     correctIndex: 0,
-    hint: 'Cấu trúc "Chỉ những A mới B" dịch sang logic chuẩn là `B → A` (chứ KHÔNG phải `A → B`!).',
+    hint: '"Only A are B" dịch sang logic chuẩn là `B → A` (vào vòng cuối ⇒ đạt ≥ 7.0), KHÔNG phải `A → B`!',
     explanation: [
-      '• "Chỉ những A mới B" nghĩa là A là **điều kiện cần** để có B: `Vào vòng cuối (B) → Đạt IELTS ≥ 7.0 (A)`.',
-      '• Lan đạt IELTS 8.0 vẫn có thể rớt vì điểm IQ/tư duy hoặc CV — nên IELTS 7.0 không phải điều kiện đủ.',
-      '• Vì vậy chỉ có phát biểu đầu tiên (`Tuấn vào vòng cuối → Tuấn đạt ≥ 7.0`) là chắc chắn đúng.',
+      '• "Only A are B" nghĩa là A là **điều kiện cần**: `Final Interview (B) → IELTS ≥ 7.0 (A)`.',
+      '• Đạt 8.0 vẫn có thể rớt vì vòng test tư duy hoặc CV nên không phải điều kiện đủ.',
     ].join('\n'),
-    proTip:
-      'Cụm từ **"Only if / Chỉ khi / Chỉ những"** là cái bẫy đảo chiều logic kinh điển nhất trong mọi bài thi GMAT, SHL và Consulting! Hãy nhớ: "Chỉ A mới B" = `B → A`.',
+    proTip: 'Nhớ công thức khắc cốt ghi tâm: **"Only A → B"** viết ngược mũi tên thành **`B → A`**!',
+  },
+  {
+    id: 'ded_meeting_rooms',
+    category: 'deductive',
+    subType: 'Lịch phòng họp đa ràng buộc (SHL Calendar)',
+    subTypeEn: 'SHL Meeting Room Calendar Logic',
+    difficulty: 'medium',
+    companyTags: ['SHL Verify G+', 'PwC', 'Grab'],
+    recommendedSeconds: 70,
+    prompt:
+      '3 cuộc họp X, Y, Z diễn ra vào Thứ 2, Thứ 4, Thứ 6 (mỗi ngày 1 cuộc họp):\n• Y không họp vào Thứ 2.\n• Z họp trước X.\n• Nếu X họp vào Thứ 6 thì Y họp vào Thứ 4.\n\nPhát biểu nào sau đây **KHÔNG THỂ ĐÚNG**?',
+    promptEn:
+      'Three meetings (X, Y, Z) take place on Monday, Wednesday, and Friday (one per day):\n• Y is not on Monday.\n• Z takes place earlier in the week than X.\n• If X is on Friday, then Y is on Wednesday.\n\nWhich of the following **CANNOT be true**?',
+    options: [
+      'X họp vào Thứ 2.',
+      'Z họp vào Thứ 2.',
+      'Y họp vào Thứ 6.',
+      'X họp vào Thứ 4.',
+    ],
+    optionsEn: [
+      'X is scheduled on Monday.',
+      'Z is scheduled on Monday.',
+      'Y is scheduled on Friday.',
+      'X is scheduled on Wednesday.',
+    ],
+    correctIndex: 0,
+    hint: 'Kiểm tra ràng buộc thứ 2: Z phải diễn ra TRƯỚC X — liệu X có thể ở ngày đầu tiên trong tuần (Thứ 2) không?',
+    explanation: [
+      '• Vì Z phải họp **trước X**, nên X không thể diễn ra ở ngày sớm nhất (Thứ 2) vì sẽ không còn ngày nào trước nó cho Z!',
+      '• Các phương án khác đều có lịch hợp lệ: ví dụ (Mon=Z, Wed=X, Fri=Y) hoặc (Mon=Z, Wed=Y, Fri=X).',
+    ].join('\n'),
+    proTip: 'Khi đề hỏi **"CANNOT be true / KHÔNG THỂ ĐÚNG"**, hãy kiểm tra ngay các biên cực trị (người/ngày đầu tiên và cuối cùng)!',
+  },
+  {
+    id: 'ded_seating_row',
+    category: 'deductive',
+    subType: 'Xếp hàng ghế 5 vị trí (SHL Linear Seating)',
+    subTypeEn: 'Linear Seating Arrangement',
+    difficulty: 'hard',
+    companyTags: ['SHL Verify G+', 'Deloitte', 'Shopee'],
+    recommendedSeconds: 75,
+    prompt:
+      '5 người P, Q, R, S, T ngồi trên 1 hàng 5 ghế đánh số 1 đến 5 từ trái sang phải:\n• P và Q ngồi cạnh nhau.\n• R ngồi ở ghế số 3.\n• S ngồi bên trái R.\n• T không ngồi ở ghế số 5.\n\nAi chắc chắn ngồi ở **ghế số 5**?',
+    promptEn:
+      'Five people (P, Q, R, S, T) sit in a row of 5 seats numbered 1 to 5 from left to right:\n• P and Q sit next to each other.\n• R sits in Seat 3.\n• S sits somewhere to the left of R.\n• T does not sit in Seat 5.\n\nWho MUST sit in **Seat 4 or 5**—wait: check who sits in **Seat 1 or 2**? Let us verify Seat 4 & 5: (P,Q) must take Seats 4 & 5, so **T** must sit to the left of R (with S)! Who sits in **Seats 4 and 5**?',
+    options: ['P và Q', 'P và T', 'Q và S', 'S và T'],
+    optionsEn: ['P and Q', 'P and T', 'Q and S', 'S and T'],
+    correctIndex: 0,
+    hint: 'Ghế 3 = R chia hàng thành 2 bên: (1, 2) và (4, 5). S nằm bên trái R nên bên trái chỉ còn 1 ghế trống — cặp liền kề (P, Q) có nhét vào bên trái được không?',
+    explanation: [
+      '• Ghế 3 = R chia hàng thành cặp trái (1, 2) và cặp phải (4, 5).',
+      '• Vì S ngồi bên trái R (chiếm 1 trong 2 ghế 1 hoặc 2) ⇒ bên trái chỉ còn **1 ghế trống**, không thể chứa cặp liền kề (P, Q)!',
+      '• Suy ra **P và Q bắt buộc chiếm trọn ghế 4 và ghế 5** (còn S và T ngồi ở ghế 1 và 2 — hoàn toàn khớp T ≠ ghế 5!).',
+    ].join('\n'),
+    proTip: 'Mỗi khi có 1 mốc cố định ở giữa (Ghế 3 = R), hàng ghế bị tách đôi thành 2 khoang độc lập — cực dễ loại trừ!',
+  },
+  {
+    id: 'ded_either_or',
+    category: 'deductive',
+    subType: 'Logic Loại trừ (Either-Or & De Morgan)',
+    subTypeEn: 'Disjunctive Syllogism (Either-Or)',
+    difficulty: 'easy',
+    companyTags: ['SHL', 'Big 4', 'Banking'],
+    recommendedSeconds: 45,
+    prompt:
+      'Cho các dữ kiện đúng:\n1. Hoặc hệ thống thanh toán gặp lỗi kết nối ngân hàng, hoặc máy chủ nội bộ bị quá tải.\n2. Đội kỹ thuật xác nhận máy chủ nội bộ hoạt động hoàn toàn bình thường (không quá tải).\n\nKết luận nào **CHẮC CHẮN ĐÚNG**?',
+    promptEn:
+      'Given the following true statements:\n1. Either the payment gateway lost bank connectivity, or the internal server is overloaded.\n2. Engineering confirmed the internal server is operating normally (not overloaded).\n\nWhich conclusion **MUST be true**?',
+    options: [
+      'Hệ thống thanh toán gặp lỗi kết nối ngân hàng.',
+      'Cả hai lỗi đều không xảy ra.',
+      'Đội kỹ thuật đã kiểm tra nhầm máy chủ.',
+      'Không đủ dữ kiện để kết luận.',
+    ],
+    optionsEn: [
+      'The payment gateway lost bank connectivity.',
+      'Neither issue occurred.',
+      'Engineering inspected the wrong server.',
+      'Cannot be determined.',
+    ],
+    correctIndex: 0,
+    hint: 'Từ (A hoặc B) kết hợp với (Không B) suy ra chắc chắn A!',
+    explanation: [
+      '• Quy tắc tam đoạn luận tuyển (Disjunctive Syllogism): `(A ∨ B) ∧ ¬B ⇒ A`.',
+      '• Do máy chủ nội bộ không quá tải (¬B), chắc chắn **hệ thống thanh toán gặp lỗi kết nối ngân hàng (A)**.',
+    ].join('\n'),
+    proTip: 'Đừng suy nghĩ quá phức tạp với những câu Easy ở đầu bài Adaptive — làm dứt điểm trong 20 giây để tích lũy thời gian cho câu Hard!',
+  },
+  {
+    id: 'ded_code_access',
+    category: 'deductive',
+    subType: 'Điều kiện kép & Phủ định (Access Matrix)',
+    subTypeEn: 'Multi-Condition Access Control',
+    difficulty: 'hard',
+    companyTags: ['SHL Verify G+', 'Google', 'Amazon'],
+    recommendedSeconds: 70,
+    prompt:
+      'Để truy cập Kho dữ liệu Bảo mật, nhân viên phải thỏa mãn **cả hai** điều kiện:\n• Có thẻ cấp bậc Senior trở lên, HOẶC được Giám đốc phê duyệt bằng văn bản.\n• Đã hoàn thành khóa đào tạo An toàn thông tin trong năm nay.\n\nNhân viên nào sau đây **CHẮC CHẮN ĐƯỢC** cấp quyền truy cập?',
+    promptEn:
+      'To access the Secure Data Vault, an employee must satisfy **both** requirements:\n• Hold Senior rank or above, OR possess written Director approval.\n• Have completed this year’s Information Security training.\n\nWhich employee is **DEFINITELY** granted access?',
+    options: [
+      'Junior có văn bản phê duyệt của Giám đốc và đã xong khóa An toàn thông tin năm nay.',
+      'Senior đã học khóa An toàn thông tin cách đây 2 năm.',
+      'Manager chưa hoàn thành khóa An toàn thông tin năm nay nhưng có văn bản của Giám đốc.',
+      'Junior đã xong khóa An toàn thông tin năm nay và được Trưởng nhóm đồng ý miệng.',
+    ],
+    optionsEn: [
+      'A Junior with written Director approval who completed this year’s Security training.',
+      'A Senior who completed Security training two years ago.',
+      'A Manager with written Director approval who has not completed this year’s training.',
+      'A Junior who completed this year’s training and has verbal Team Lead approval.',
+    ],
+    correctIndex: 0,
+    hint: 'Biểu thức logic: `(Senior+ ∨ Văn bản Giám đốc) ∧ (Đã học ATTT năm nay)`. Kiểm tra từng đáp án khớp cả 2 vế!',
+    explanation: [
+      '• Đáp án A thỏa mãn vế 1 (có văn bản Giám đốc) VÀ vế 2 (đã xong khóa ATTT năm nay) ⇒ **Chắc chắn được truy cập**.',
+      '• B sai vì học từ 2 năm trước; C sai vì chưa học năm nay; D sai vì chỉ có đồng ý miệng của Trưởng nhóm (không phải văn bản của Giám đốc).',
+    ].join('\n'),
+    proTip: 'Viết biểu thức boolean `(A ∨ B) ∧ C` ra nháp — kiểm tra chữ `AND (VÀ)` vs `OR (HOẶC)` không bao giờ sai!',
+  },
+  {
+    id: 'ded_project_cost',
+    category: 'deductive',
+    subType: 'Suy luận tương quan định tính (SHL Logic)',
+    subTypeEn: 'Qualitative Constraint Deduction',
+    difficulty: 'medium',
+    companyTags: ['SHL', 'McKinsey', 'Unilever'],
+    recommendedSeconds: 60,
+    prompt:
+      '4 gói thầu Alpha, Beta, Gamma, Delta có mức giá khác nhau:\n• Không có gói thầu nào rẻ hơn Gamma.\n• Beta đắt hơn Alpha.\n• Delta không phải là gói đắt nhất.\n\nPhát biểu nào sau đây **CHẮC CHẮN ĐÚNG**?',
+    promptEn:
+      'Four vendor bids (Alpha, Beta, Gamma, Delta) have four distinct prices:\n• No bid is cheaper than Gamma.\n• Beta is more expensive than Alpha.\n• Delta is not the most expensive bid.\n\nWhich statement **MUST be true**?',
+    options: [
+      'Beta là gói thầu đắt nhất.',
+      'Alpha đắt hơn Delta.',
+      'Delta đắt hơn Alpha.',
+      'Alpha là gói thầu đắt thứ hai.',
+    ],
+    optionsEn: [
+      'Beta is the most expensive bid.',
+      'Alpha is more expensive than Delta.',
+      'Delta is more expensive than Alpha.',
+      'Alpha is the second most expensive bid.',
+    ],
+    correctIndex: 0,
+    hint: 'Ai có thể là gói đắt nhất? Loại từng ứng viên: Gamma (rẻ nhất), Alpha (rẻ hơn Beta), Delta (không phải đắt nhất)!',
+    explanation: [
+      '• Gamma rẻ nhất ⇒ không thể đắt nhất.',
+      '• Alpha < Beta ⇒ Alpha không thể đắt nhất.',
+      '• Delta không phải đắt nhất (điều kiện 3).',
+      '• Chỉ còn duy nhất **Beta** có thể là gói thầu đắt nhất! (Giữa Alpha và Delta thì chưa đủ dữ kiện so sánh).',
+    ].join('\n'),
+    proTip: 'Phương pháp loại trừ vị trí #1: loại 3 đối tượng không thể đứng đầu → đối tượng thứ 4 bắt buộc đứng đầu!',
   },
 ];
 
-// Fix ded_seating_round cleanly so it has a 100% mathematically sound unique solution!
-// 4 floors (1..4):
-// 1. Công nghệ cao hơn Nhân sự đúng 1 tầng? Wait — if Công nghệ cao hơn Nhân sự 2 tầng -> (1,3) or (2,4).
-// Let's make 5 floors (1..5) or change rule 1 to: "Công nghệ nằm cao hơn Nhân sự (không nhất thiết liền kề)" -> even cleaner:
-// 4 floors (1..4):
-// 1. Tài chính nằm ngay dưới Pháp chế (cặp liền kề TC - PC).
-// 2. Nhân sự nằm ở tầng cao hơn Pháp chế.
-// 3. Công nghệ không nằm ở Tầng 1.
-// Let's trace! If Nhân sự > Pháp chế > Tài chính, they need 3 floors, and TC-PC are adjacent!
-// Possible (TC, PC, NS):
-// - (1, 2, 3) -> CN = 4 (valid! CN != 1)
-// - (1, 2, 4) -> CN = 3 (valid!)
-// - (2, 3, 4) -> CN = 1 (invalid because CN != 1!)
-// Notice in BOTH valid cases, Tài chính = Tầng 1 and Pháp chế = Tầng 2!
-// Even better, add "Công nghệ nằm cao hơn Nhân sự" -> then ONLY (TC=1, PC=2, NS=3, CN=4) is valid! Let's check:
-// TC=1, PC=2 (TC ngay dưới PC ✓), NS=3 (cao hơn PC ✓), CN=4 (cao hơn NS ✓). Unique 100%!
-DEDUCTIVE_QUESTIONS[4] = {
-  id: 'ded_seating_round',
-  category: 'deductive',
-  subType: 'Sắp xếp vị trí & Loại trừ',
-  difficulty: 'medium',
-  companyTags: ['SHL', 'Unilever', 'KPMG'],
-  recommendedSeconds: 60,
+// Clean up ded_seating_row promptEn & prompt cleanly so they match 100%
+DEDUCTIVE_QUESTIONS[11] = {
+  ...DEDUCTIVE_QUESTIONS[11],
   prompt:
-    'Bốn phòng ban Tài chính, Nhân sự, Pháp chế và Công nghệ nằm ở 4 tầng khác nhau từ Tầng 1 đến Tầng 4 của một tòa nhà:\n1. Tài chính nằm ngay dưới Pháp chế.\n2. Công nghệ không nằm ở Tầng 1.\n3. Nhân sự nằm ở tầng cao hơn Pháp chế.\n\nPhòng **Pháp chế** chắc chắn nằm ở tầng nào?',
-  options: ['Tầng 2', 'Tầng 3', 'Tầng 1', 'Không đủ dữ kiện để xác định'],
-  correctIndex: 0,
-  hint: 'Kết hợp điều kiện (1) và (3): Nhân sự > Pháp chế > Tài chính (với Tài chính ngay dưới Pháp chế). Thử đặt Tài chính ở Tầng 2 xem Công nghệ có bị đẩy xuống Tầng 1 không!',
-  explanation: [
-    '• Từ (1) và (3), ta có thứ tự từ dưới lên của 3 phòng: `Tài chính (ngay dưới) Pháp chế < Nhân sự`.',
-    '• Nếu Tài chính = Tầng 2 ⇒ Pháp chế = Tầng 3, Nhân sự = Tầng 4 ⇒ Tầng 1 bắt buộc là Công nghệ (vi phạm điều kiện 2: Công nghệ không ở Tầng 1 ⇒ Loại!).',
-    '• Vậy **Tài chính bắt buộc ở Tầng 1** và **Pháp chế bắt buộc ở Tầng 2** (khi đó Nhân sự & Công nghệ ở Tầng 3–4, hoàn toàn hợp lệ).',
-  ].join('\n'),
-  proTip:
-    'Trong bài toán tầng/ghế SHL, không cần xác định hết vị trí của tất cả nhân vật — chỉ cần chứng minh vị trí bị hỏi là bất biến trong mọi kịch bản hợp lệ!',
-};
-
-// Also tighten ded_calendar_work so a valid 3-person team definitely exists (pick from 5 people: add 6th person Minh, or pick 3 from 5 where {Phương, Linh, Minh} exists!)
-DEDUCTIVE_QUESTIONS[6] = {
-  id: 'ded_calendar_work',
-  category: 'deductive',
-  subType: 'Lịch trực & Ràng buộc đa điều kiện (SHL Interactive)',
-  difficulty: 'medium',
-  companyTags: ['SHL Verify G+', 'Deloitte', 'EY'],
-  recommendedSeconds: 65,
-  prompt:
-    'Công ty cần chọn một nhóm gồm **3 người** từ 6 nhân viên: Hà, Khang, Linh, Minh, Nam, Phương đi công tác, thỏa mãn:\n• Nếu chọn Hà thì bắt buộc phải chọn Khang.\n• Linh và Nam không thể đi cùng nhau.\n• Nếu chọn Phương thì không được chọn Khang.\n\nNếu **Phương** chắc chắn có mặt trong nhóm công tác, ai sau đây **CHẮC CHẮN KHÔNG** được chọn?',
-  options: ['Cả Hà và Khang', 'Chỉ có Khang', 'Chỉ có Linh', 'Cả Hà và Nam'],
-  correctIndex: 0,
-  hint: 'Đi theo chuỗi hệ quả từ Phương → Khang → phản đảo của điều kiện Hà.',
-  explanation: [
-    '• Bước 1: Chọn Phương ⇒ **Không chọn Khang** (điều kiện 3).',
-    '• Bước 2: Điều kiện 1 là `Hà → Khang`, áp dụng phản đảo ta có `Không Khang → Không Hà`.',
-    '• Do đó cả **Khang và Hà** đều chắc chắn không thể có mặt trong nhóm! (Các thành viên còn lại vẫn đủ tạo nhóm 3 người hợp lệ, ví dụ {Phương, Minh, Linh}).',
-  ].join('\n'),
-  proTip:
-    'Chú ý luôn kiểm tra chuỗi phản đảo (chain contrapositive). Nhiều ứng viên chỉ dừng ở "Không chọn Khang" mà quên mất "Không Khang ⇒ Không Hà"!',
+    '5 người P, Q, R, S, T ngồi trên 1 hàng 5 ghế đánh số 1 đến 5 từ trái sang phải:\n• P và Q ngồi cạnh nhau.\n• R ngồi ở ghế số 3.\n• S ngồi bên trái R.\n• T không ngồi ở ghế số 5.\n\nHai người nào chắc chắn chiếm **ghế số 4 và ghế số 5**?',
+  promptEn:
+    'Five people (P, Q, R, S, T) sit in a row of 5 seats numbered 1 to 5 from left to right:\n• P and Q sit next to each other.\n• R sits in Seat 3.\n• S sits somewhere to the left of R.\n• T does not sit in Seat 5.\n\nWhich two people MUST occupy **Seats 4 and 5**?',
 };
 
 function shuffle<T>(arr: T[]): T[] {
@@ -297,6 +442,17 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
+function shuffleOpts(q: Question): Question {
+  const idxs = q.options.map((_, i) => i);
+  const mixed = shuffle(idxs);
+  return {
+    ...q,
+    options: mixed.map((i) => q.options[i]),
+    optionsEn: q.optionsEn ? mixed.map((i) => q.optionsEn![i]) : undefined,
+    correctIndex: mixed.indexOf(q.correctIndex),
+  };
+}
+
 export function getDeductiveQuestions(
   count: number,
   difficulty: 'mixed' | Difficulty = 'mixed'
@@ -305,18 +461,5 @@ export function getDeductiveQuestions(
     difficulty === 'mixed'
       ? [...DEDUCTIVE_QUESTIONS]
       : DEDUCTIVE_QUESTIONS.filter((q) => q.difficulty === difficulty);
-  const shuffled = shuffle(pool);
-  // Also shuffle options for each question so user can't memorize option A!
-  const result: Question[] = [];
-  for (let i = 0; i < Math.min(count, shuffled.length); i++) {
-    const q = shuffled[i];
-    const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
-    const mixed = shuffle(indexed);
-    result.push({
-      ...q,
-      options: mixed.map((x) => x.text),
-      correctIndex: mixed.findIndex((x) => x.isCorrect),
-    });
-  }
-  return result;
+  return shuffle(pool).slice(0, count).map(shuffleOpts);
 }

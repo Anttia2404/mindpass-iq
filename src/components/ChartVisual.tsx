@@ -10,7 +10,7 @@ export const DataTableView: React.FC<{ table: TableData }> = ({ table }) => {
         </span>
         {table.unit && (
           <span className="text-xs font-mono font-bold">
-            Đơn vị: {table.unit}
+            ({table.unit})
           </span>
         )}
       </div>
@@ -53,6 +53,11 @@ export const DataTableView: React.FC<{ table: TableData }> = ({ table }) => {
           </tbody>
         </table>
       </div>
+      {table.footnote && (
+        <div className="px-4 py-2 bg-[#F4F0F7] dark:bg-[#2B1242] border-t border-[#13051E]/20 text-[11px] font-mono font-bold text-[#55505C] dark:text-slate-300">
+          * {table.footnote}
+        </div>
+      )}
     </div>
   );
 };
@@ -81,7 +86,7 @@ export const DataChartView: React.FC<{ chart: ChartData }> = ({ chart }) => {
           <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
             {chart.title}
           </h4>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Đơn vị: {chart.unit}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">({chart.unit})</p>
         </div>
         <div className="flex items-center gap-4 text-xs">
           {chart.series.map((s, idx) => (

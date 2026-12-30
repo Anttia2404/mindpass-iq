@@ -7,6 +7,7 @@ export type CategoryId =
   | 'games';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
+export type ExamLanguage = 'en' | 'vi';
 
 export type ShapeType =
   | 'circle'
@@ -24,29 +25,25 @@ export type FillType = 'outline' | 'striped' | 'solid' | 'tinted';
 export interface CellElement {
   shape: ShapeType;
   fill: FillType;
-  rotation: number; // degrees
+  rotation: number;
   size?: 'sm' | 'md' | 'lg';
   color?: 'primary' | 'secondary' | 'accent' | 'neutral';
-  /** 0..8 position in 3x3 subgrid, or 'center' */
   position?: number | 'center';
 }
 
 export interface VisualCell {
   elements: CellElement[];
-  /** Optional dots arranged cleanly */
   dots?: number;
-  /** Optional background grid lines for movement puzzles */
   showSubGrid?: boolean;
-  /** Optional corner marker position 0..3 (TL, TR, BR, BL) */
   cornerDot?: number;
-  /** Optional inner line / arrow angle */
   handAngle?: number;
   secondHandAngle?: number;
+  /** Optional 3x3 boolean matrix for XOR / Superposition Raven's & SHL Hard matrices */
+  xorGrid?: boolean[];
 }
 
 export interface VisualQuestionData {
   kind: 'matrix3x3' | 'sequence' | 'oddOneOut';
-  /** For matrix3x3: 8 cells (index 8 is '?'); For sequence: 4-5 cells; For oddOneOut: empty (options ARE the figures) */
   cells: VisualCell[];
   optionCells: VisualCell[];
 }
@@ -54,6 +51,7 @@ export interface VisualQuestionData {
 export interface TableData {
   title: string;
   unit?: string;
+  footnote?: string;
   headers: string[];
   rows: (string | number)[][];
 }
@@ -76,19 +74,30 @@ export interface Question {
   id: string;
   category: Exclude<CategoryId, 'games'>;
   subType: string;
+  subTypeEn?: string;
+  caseletId?: string;
+  caseletLabel?: string;
+  caseletLabelEn?: string;
   difficulty: Difficulty;
   companyTags: string[];
   recommendedSeconds: number;
   prompt: string;
+  promptEn?: string;
   passage?: string;
+  passageEn?: string;
   table?: TableData;
+  tableEn?: TableData;
   chart?: ChartData;
+  chartEn?: ChartData;
   visual?: VisualQuestionData;
   options: string[];
+  optionsEn?: string[];
   correctIndex: number;
   hint: string;
   explanation: string;
   proTip: string;
+  /** Optional English corporate vocabulary cheat notes shown in explanation */
+  vocabNotes?: string[];
 }
 
 export interface QuestionResult {
@@ -104,14 +113,14 @@ export interface SessionRecord {
   title: string;
   mode: 'practice' | 'exam' | 'mock' | 'game';
   category: CategoryId | 'mixed';
+  adaptive?: boolean;
   totalQuestions: number;
   correctCount: number;
-  accuracy: number; // 0-100
+  accuracy: number;
   avgSecondsPerQuestion: number;
   totalSeconds: number;
   estimatedPercentile: number;
   companyBenchmark?: string;
-  /** Per-category breakdown if mixed */
   breakdown?: Partial<Record<CategoryId, { correct: number; total: number; avgSec: number }>>;
 }
 
@@ -135,8 +144,9 @@ export interface UserProgress {
   mistakes: MistakeEntry[];
   gameScores: GameHighScores;
   streakDays: number;
-  lastActiveDate: string | null; // YYYY-MM-DD
+  lastActiveDate: string | null;
   darkMode: boolean;
+  examLanguage: ExamLanguage;
 }
 
 export interface MockExamConfig {
@@ -148,6 +158,7 @@ export interface MockExamConfig {
   durationMinutes: number;
   passPercentile: number;
   lockBackNavigation: boolean;
+  adaptive: boolean;
   allowCalculator: boolean;
   sections: {
     category: Exclude<CategoryId, 'games'>;

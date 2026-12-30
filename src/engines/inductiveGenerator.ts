@@ -56,6 +56,7 @@ function cellSignature(cell: VisualCell): string {
     cd: cell.cornerDot ?? -1,
     ha: cell.handAngle !== undefined ? ((cell.handAngle % 360) + 360) % 360 : -1,
     sha: cell.secondHandAngle !== undefined ? ((cell.secondHandAngle % 360) + 360) % 360 : -1,
+    xg: cell.xorGrid ?? null,
   });
 }
 
@@ -73,12 +74,23 @@ function makeUniqueOptions(
       if (distractors.length === 3) break;
     }
   }
-  // Safety fallback if somehow fewer than 3 unique distractors
+
   const fallbackShapes: ShapeType[] = ['circle', 'square', 'triangle', 'diamond', 'hexagon', 'star'];
   const fallbackFills: FillType[] = ['outline', 'striped', 'solid', 'tinted'];
   let guard = 0;
   while (distractors.length < 3 && guard < 30) {
     guard++;
+    if (correct.xorGrid) {
+      const flipped = [...correct.xorGrid];
+      flipped[guard % 9] = !flipped[guard % 9];
+      const mutated: VisualCell = { elements: [], xorGrid: flipped };
+      const sig = cellSignature(mutated);
+      if (!seen.has(sig)) {
+        seen.add(sig);
+        distractors.push(mutated);
+      }
+      continue;
+    }
     const mutated: VisualCell = {
       ...correct,
       elements: correct.elements.map((el, idx) =>
@@ -112,15 +124,20 @@ function makeUniqueOptions(
   };
 }
 
-/**
- * Pattern 1: 3x3 Latin Square (Shape + Fill + Corner/Dots)
- * Classic Raven's Progressive Matrices / SHL Verify G+
- */
+/** Pattern 1: 3x3 Latin Square (Shape + Fill + Corner/Dots) */
 function genLatinMatrix(difficulty: Difficulty, seedIdx: number): Question {
-  const shapePool: ShapeType[] = shuffle<ShapeType>(['circle', 'square', 'triangle', 'diamond', 'pentagon', 'hexagon', 'star']).slice(0, 3);
+  const shapePool: ShapeType[] = shuffle<ShapeType>([
+    'circle',
+    'square',
+    'triangle',
+    'diamond',
+    'pentagon',
+    'hexagon',
+    'star',
+  ]).slice(0, 3);
   const fillPool: FillType[] = shuffle<FillType>(['outline', 'striped', 'solid']);
   const useCornerDot = difficulty !== 'easy';
-  const dotShift = pick([1, 3]); // +1 CW or -1 CCW per column
+  const dotShift = pick([1, 3]);
 
   const cells: VisualCell[] = [];
   for (let r = 0; r < 3; r++) {
@@ -130,86 +147,67 @@ function genLatinMatrix(difficulty: Difficulty, seedIdx: number): Question {
       const cell: VisualCell = {
         elements: [{ shape, fill, rotation: 0, size: 'lg', color: 'primary' }],
       };
-      if (useCornerDot) {
-        cell.cornerDot = (r + c * dotShift) % 4;
-      }
-      if (difficulty === 'hard') {
-        cell.dots = ((r + c) % 3) + 1;
-      }
+      if (useCornerDot) cell.cornerDot = (r + c * dotShift) % 4;
+      if (difficulty === 'hard') cell.dots = ((r + c) % 3) + 1;
       cells.push(cell);
     }
   }
 
   const correct = cells[8];
-  const wrongShape = shapePool[0];
-  const wrongFill = fillPool[1];
-
   const distractors: VisualCell[] = [
-    {
-      ...correct,
-      elements: [{ ...correct.elements[0], shape: wrongShape }],
-    },
-    {
-      ...correct,
-      elements: [{ ...correct.elements[0], fill: wrongFill }],
-    },
+    { ...correct, elements: [{ ...correct.elements[0], shape: shapePool[0] }] },
+    { ...correct, elements: [{ ...correct.elements[0], fill: fillPool[1] }] },
     {
       ...correct,
       cornerDot: useCornerDot ? ((correct.cornerDot ?? 0) + 1) % 4 : undefined,
       elements: [{ ...correct.elements[0], fill: fillPool[0], shape: shapePool[1] }],
-      dots: difficulty === 'hard' ? (((correct.dots ?? 1) % 3) + 1) : undefined,
+      dots: difficulty === 'hard' ? ((correct.dots ?? 1) % 3) + 1 : undefined,
     },
     {
       ...correct,
       cornerDot: useCornerDot ? ((correct.cornerDot ?? 0) + 2) % 4 : undefined,
-      dots: difficulty === 'hard' ? ((((correct.dots ?? 1) + 1) % 3) + 1) : undefined,
+      dots: difficulty === 'hard' ? (((correct.dots ?? 1) + 1) % 3) + 1 : undefined,
     },
   ];
 
   const { optionCells, correctIndex } = makeUniqueOptions(correct, distractors);
   const s = correct.elements[0];
+  const cornerNames = ['trên-trái', 'trên-phải', 'dưới-phải', 'dưới-trái'];
 
   const rules: string[] = [
-    `• Quy luật Hình dạng (Ma trận Latin): Mỗi hàng ngang và cột dọc đều chứa đủ 3 hình (${shapePool.map((x) => SHAPE_LABELS[x]).join(', ')}) không trùng lặp → Ô '?' phải là **${SHAPE_LABELS[s.shape]}**.`,
-    `• Quy luật Tô màu: Mỗi hàng đều có đủ 3 trạng thái (${fillPool.map((x) => FILL_LABELS[x]).join(', ')}) → Ô '?' phải **${FILL_LABELS[s.fill]}**.`,
+    `• Quy luật Hình dạng (Ma trận Latin): Mỗi hàng và cột chứa đủ 3 hình (${shapePool.map((x) => SHAPE_LABELS[x]).join(', ')}) → Ô '?' là **${SHAPE_LABELS[s.shape]}**.`,
+    `• Quy luật Tô màu: Mỗi hàng chứa đủ 3 trạng thái (${fillPool.map((x) => FILL_LABELS[x]).join(', ')}) → Ô '?' phải **${FILL_LABELS[s.fill]}**.`,
   ];
   if (useCornerDot) {
-    const cornerNames = ['trên-trái', 'trên-phải', 'dưới-phải', 'dưới-trái'];
     rules.push(
-      `• Quy luật Chấm góc: Đi sang phải mỗi ô, chấm đen xoay ${dotShift === 1 ? '90° theo chiều kim đồng hồ' : '90° ngược chiều kim đồng hồ'} → Ở ô '?', chấm nằm ở góc **${cornerNames[correct.cornerDot!]}**.`
+      `• Quy luật Chấm góc: Đi sang phải mỗi ô, chấm đen xoay ${dotShift === 1 ? '90° cùng chiều kim đồng hồ' : '90° ngược chiều kim đồng hồ'} → góc **${cornerNames[correct.cornerDot!]}**.`
     );
   }
   if (difficulty === 'hard') {
-    rules.push(
-      `• Quy luật Số chấm nhỏ: Mỗi hàng chứa đủ bộ 1, 2, 3 chấm → Hàng 3 thiếu **${correct.dots} chấm**.`
-    );
+    rules.push(`• Quy luật Số chấm nhỏ: Hàng 3 thiếu **${correct.dots} chấm**.`);
   }
 
   return {
     id: `ind_latin_${Date.now()}_${seedIdx}`,
     category: 'inductive',
     subType: 'Ma trận 3×3 (Phân bố hình & thuộc tính)',
+    subTypeEn: '3×3 Pattern Matrix (Distribution)',
     difficulty,
     companyTags: ['SHL Verify G+', 'Big 4', 'Shopee'],
     recommendedSeconds: difficulty === 'hard' ? 75 : 55,
-    prompt: 'Quan sát quy luật theo hàng ngang và cột dọc của ma trận 3×3 dưới đây. Hình nào thích hợp điền vào ô dấu chấm hỏi (?)?',
-    visual: {
-      kind: 'matrix3x3',
-      cells: cells.slice(0, 8),
-      optionCells,
-    },
+    prompt: 'Quan sát quy luật theo hàng ngang và cột dọc của ma trận 3×3. Hình nào thích hợp điền vào ô (?)?',
+    promptEn: 'Identify the governing row and column rules in the 3×3 matrix below. Which option logically completes the missing tile (?)?',
+    visual: { kind: 'matrix3x3', cells: cells.slice(0, 8), optionCells },
     options: ['Hình A', 'Hình B', 'Hình C', 'Hình D'],
+    optionsEn: ['Option A', 'Option B', 'Option C', 'Option D'],
     correctIndex,
-    hint: 'Tách riêng từng thuộc tính (hình dạng, kiểu tô màu, vị trí chấm góc) và kiểm tra xem hàng thứ 3 đang thiếu yếu tố nào.',
+    hint: 'Tách riêng từng thuộc tính (hình dạng, kiểu tô màu, chấm góc) và kiểm tra hàng 3 đang thiếu gì.',
     explanation: rules.join('\n'),
-    proTip:
-      'Mẹo SHL thực chiến: Đừng cố nhìn tổng thể một lúc! Hãy tìm 1 thuộc tính dễ nhất (ví dụ: hình dạng đang thiếu ở hàng 3) để loại ngay 2 đáp án sai, sau đó mới kiểm tra kiểu tô màu hoặc chấm góc.',
+    proTip: 'Mẹo SHL: Tìm 1 thuộc tính dễ nhất (ví dụ hình dạng thiếu ở hàng 3) để loại ngay 2 đáp án sai trước!',
   };
 }
 
-/**
- * Pattern 2: 3x3 Rotation + Subgrid Movement Matrix
- */
+/** Pattern 2: 3x3 Rotation Matrix */
 function genRotationMatrix(difficulty: Difficulty, seedIdx: number): Question {
   const shape = pick<ShapeType>(['arrow', 'triangle', 'pentagon']);
   const rotStepCol = pick([90, -90, 45]);
@@ -225,25 +223,16 @@ function genRotationMatrix(difficulty: Difficulty, seedIdx: number): Question {
       const cell: VisualCell = {
         elements: [{ shape, fill, rotation, size: 'lg', color: 'primary' }],
       };
-      if (difficulty === 'hard') {
-        cell.cornerDot = (r * 2 + c) % 4;
-      }
+      if (difficulty === 'hard') cell.cornerDot = (r * 2 + c) % 4;
       cells.push(cell);
     }
   }
 
   const correct = cells[8];
   const baseEl = correct.elements[0];
-
   const distractors: VisualCell[] = [
-    {
-      ...correct,
-      elements: [{ ...baseEl, rotation: (baseEl.rotation + 90) % 360 }],
-    },
-    {
-      ...correct,
-      elements: [{ ...baseEl, rotation: (baseEl.rotation + 180) % 360 }],
-    },
+    { ...correct, elements: [{ ...baseEl, rotation: (baseEl.rotation + 90) % 360 }] },
+    { ...correct, elements: [{ ...baseEl, rotation: (baseEl.rotation + 180) % 360 }] },
     {
       ...correct,
       elements: [
@@ -268,39 +257,33 @@ function genRotationMatrix(difficulty: Difficulty, seedIdx: number): Question {
     id: `ind_rot_${Date.now()}_${seedIdx}`,
     category: 'inductive',
     subType: 'Ma trận 3×3 (Quy luật góc xoay)',
+    subTypeEn: '3×3 Rotation Matrix',
     difficulty,
     companyTags: ['SHL Verify G+', 'Unilever', 'Grab'],
     recommendedSeconds: difficulty === 'hard' ? 70 : 50,
-    prompt: 'Xác định quy luật biến đổi góc xoay và trạng thái của hình để chọn đáp án đúng cho ô (?)',
-    visual: {
-      kind: 'matrix3x3',
-      cells: cells.slice(0, 8),
-      optionCells,
-    },
+    prompt: 'Xác định quy luật góc xoay và trạng thái tô màu để chọn đáp án đúng cho ô (?).',
+    promptEn: 'Determine the rotation and shading rule across the matrix to select the missing figure (?).',
+    visual: { kind: 'matrix3x3', cells: cells.slice(0, 8), optionCells },
     options: ['Hình A', 'Hình B', 'Hình C', 'Hình D'],
+    optionsEn: ['Option A', 'Option B', 'Option C', 'Option D'],
     correctIndex,
-    hint: 'Theo dõi đỉnh nhọn của hình đi từ trái sang phải trên từng hàng để tìm góc xoay cố định.',
+    hint: 'Theo dõi hướng đỉnh nhọn đi từ trái sang phải trên từng hàng.',
     explanation: [
-      `• Quy luật góc xoay ngang: Từ trái sang phải mỗi ô, ${SHAPE_LABELS[shape]} xoay **${dirCol}**.`,
-      `• Quy luật góc xoay dọc: Từ trên xuống dưới mỗi hàng, hình xoay thêm **${rotStepRow}°**.`,
-      `• Áp dụng cho hàng 3: Ô (3,2) đang ở góc ${cells[7].elements[0].rotation}°, xoay tiếp ${dirCol} → thu được góc **${baseEl.rotation}°**.`,
-      difficulty !== 'easy'
-        ? `• Quy luật tô màu: Luân phiên đều (rỗng → nhạt → đặc) → Ô '?' có trạng thái **${FILL_LABELS[baseEl.fill]}**.`
-        : '',
+      `• Quy luật ngang: mỗi ô sang phải xoay **${dirCol}**.`,
+      `• Quy luật dọc: mỗi hàng xuống dưới xoay thêm **${rotStepRow}°**.`,
+      `• Từ ô (3,2) đang ở ${cells[7].elements[0].rotation}° xoay tiếp ${dirCol} → **${baseEl.rotation}°**.`,
+      difficulty !== 'easy' ? `• Kiểu tô màu luân phiên → **${FILL_LABELS[baseEl.fill]}**.` : '',
     ]
       .filter(Boolean)
       .join('\n'),
-    proTip:
-      'Với câu xoay góc, chỉ cần nhìn ô ngay bên trái ô (?) và áp dụng đúng 1 bước xoay của hàng trên là tìm ra góc xoay trong 5 giây!',
+    proTip: 'Chỉ cần áp dụng đúng 1 bước xoay ngang từ ô (3,2) sang ô (?) là tìm được góc đúng trong 5 giây!',
   };
 }
 
-/**
- * Pattern 3: Dual-Hand Clock / Dial Sequence (Signature SHL Verify G+!)
- */
+/** Pattern 3: Dual-Hand Dial Sequence (Signature SHL Verify G+) */
 function genClockSequence(difficulty: Difficulty, seedIdx: number): Question {
   const startLong = pick([0, 45, 90, 135, 180]);
-  const stepLong = pick([45, 90, 135]); // CW
+  const stepLong = pick([45, 90, 135]);
   const startShort = pick([0, 90, 180, 270]);
   const stepShort = difficulty === 'easy' ? 0 : pick([-45, -90, 90]);
   const outerShapes: ShapeType[] = ['circle', 'square', 'hexagon'];
@@ -308,11 +291,6 @@ function genClockSequence(difficulty: Difficulty, seedIdx: number): Question {
 
   const cells: VisualCell[] = [];
   for (let i = 0; i < 6; i++) {
-    const handAngle = (((startLong + i * stepLong) % 360) + 360) % 360;
-    const secondHandAngle =
-      difficulty === 'easy'
-        ? undefined
-        : (((startShort + i * stepShort) % 360) + 360) % 360;
     cells.push({
       elements: [
         {
@@ -323,21 +301,16 @@ function genClockSequence(difficulty: Difficulty, seedIdx: number): Question {
           color: 'neutral',
         },
       ],
-      handAngle,
-      secondHandAngle,
+      handAngle: (((startLong + i * stepLong) % 360) + 360) % 360,
+      secondHandAngle:
+        difficulty === 'easy' ? undefined : (((startShort + i * stepShort) % 360) + 360) % 360,
     });
   }
 
   const correct = cells[5];
   const distractors: VisualCell[] = [
-    {
-      ...correct,
-      handAngle: (correct.handAngle! + 45) % 360,
-    },
-    {
-      ...correct,
-      handAngle: (correct.handAngle! + 90) % 360,
-    },
+    { ...correct, handAngle: (correct.handAngle! + 45) % 360 },
+    { ...correct, handAngle: (correct.handAngle! + 90) % 360 },
     {
       ...correct,
       secondHandAngle:
@@ -346,14 +319,7 @@ function genClockSequence(difficulty: Difficulty, seedIdx: number): Question {
     },
     {
       ...correct,
-      elements: [
-        {
-          ...correct.elements[0],
-          shape: alternateOuter ? outerShapes[0] : 'circle',
-        },
-      ],
-      secondHandAngle:
-        correct.secondHandAngle !== undefined ? (correct.secondHandAngle + 180) % 360 : undefined,
+      elements: [{ ...correct.elements[0], shape: alternateOuter ? outerShapes[0] : 'circle' }],
       handAngle: (correct.handAngle! + 315) % 360,
     },
   ];
@@ -364,39 +330,33 @@ function genClockSequence(difficulty: Difficulty, seedIdx: number): Question {
     id: `ind_clk_${Date.now()}_${seedIdx}`,
     category: 'inductive',
     subType: 'Chuỗi hình (Chuyển động kim đồng thời)',
+    subTypeEn: 'Figure Series (Dual-Dial Rotation)',
     difficulty,
     companyTags: ['SHL Verify G+', 'PwC', 'KPMG', 'Grab'],
     recommendedSeconds: difficulty === 'hard' ? 65 : 45,
-    prompt: 'Quan sát chuỗi 5 hình theo thứ tự từ trái sang phải. Hình nào sẽ là hình tiếp theo (thứ 6)?',
-    visual: {
-      kind: 'sequence',
-      cells: cells.slice(0, 5),
-      optionCells,
-    },
+    prompt: 'Quan sát chuỗi 5 hình từ trái sang phải. Hình nào sẽ là hình tiếp theo (thứ 6)?',
+    promptEn: 'Which of the figures logically completes the next step in the sequence below?',
+    visual: { kind: 'sequence', cells: cells.slice(0, 5), optionCells },
     options: ['Hình A', 'Hình B', 'Hình C', 'Hình D'],
+    optionsEn: ['Option A', 'Option B', 'Option C', 'Option D'],
     correctIndex,
-    hint: 'Theo dõi riêng kim dài (màu xanh đậm) trước, sau đó mới theo dõi kim ngắn (màu cam).',
+    hint: 'Tách riêng kim dài (xanh) trước, sau đó mới xét kim ngắn (cam).',
     explanation: [
-      `• **Kim dài (xanh Indigo)**: Mỗi bước xoay **+${stepLong}° cùng chiều kim đồng hồ**. Từ hình 5 (${cells[4].handAngle}°) → hình 6 ở góc **${correct.handAngle}°**.`,
+      `• **Kim dài (xanh)**: mỗi bước xoay **+${stepLong}° CW** → hình 6 ở **${correct.handAngle}°**.`,
       difficulty !== 'easy'
-        ? `• **Kim ngắn (cam Amber)**: Mỗi bước xoay **${stepShort > 0 ? `+${stepShort}° cùng chiều` : `${Math.abs(stepShort)}° ngược chiều`} kim đồng hồ**. Từ hình 5 (${cells[4].secondHandAngle}°) → hình 6 ở góc **${correct.secondHandAngle}°**.`
+        ? `• **Kim ngắn (cam)**: mỗi bước xoay **${stepShort > 0 ? `+${stepShort}° CW` : `${Math.abs(stepShort)}° CCW`}** → hình 6 ở **${correct.secondHandAngle}°**.`
         : '',
-      alternateOuter
-        ? `• **Khung ngoài**: Lặp theo chu kỳ 3 hình (Tròn → Vuông → Lục giác) → Hình thứ 6 là **${SHAPE_LABELS[correct.elements[0].shape]}**.`
-        : '',
+      alternateOuter ? `• **Khung ngoài**: lặp chu kỳ 3 hình → **${SHAPE_LABELS[correct.elements[0].shape]}**.` : '',
     ]
       .filter(Boolean)
       .join('\n'),
-    proTip:
-      'Đây là dạng tủ kinh điển của SHL & Big 4. Quy tắc vàng: Luôn tách từng kim ra đếm bước nhảy (45° = 1/8 vòng, 90° = 1/4 vòng), tuyệt đối không nhìn chung cả 2 kim cùng lúc.',
+    proTip: 'Luôn tách từng kim ra đếm bước nhảy 45° (1/8 vòng) hoặc 90° (1/4 vòng)!',
   };
 }
 
-/**
- * Pattern 4: 3x3 Sub-grid Movement Sequence
- */
+/** Pattern 4: 3x3 Sub-grid Movement Sequence */
 function genSubgridSequence(difficulty: Difficulty, seedIdx: number): Question {
-  const perimeter = [0, 1, 2, 5, 8, 7, 6, 3]; // 8 outer cells CW
+  const perimeter = [0, 1, 2, 5, 8, 7, 6, 3];
   const startA = randInt(0, 7);
   const stepA = pick([1, 2, -1]);
   const startB = (startA + 4) % 8;
@@ -425,192 +385,182 @@ function genSubgridSequence(difficulty: Difficulty, seedIdx: number): Question {
   }
 
   const correct = cells[4];
-  const posACorrect = correct.elements[0].position as number;
-  const idxA = perimeter.indexOf(posACorrect);
-
+  const idxA = perimeter.indexOf(correct.elements[0].position as number);
   const distractors: VisualCell[] = [
-    {
-      ...correct,
-      elements: correct.elements.map((el, i) =>
-        i === 0 ? { ...el, position: perimeter[(idxA + 1) % 8] } : el
-      ),
-    },
-    {
-      ...correct,
-      elements: correct.elements.map((el, i) =>
-        i === 0 ? { ...el, position: perimeter[(idxA + 7) % 8] } : el
-      ),
-    },
+    { ...correct, elements: correct.elements.map((el, i) => (i === 0 ? { ...el, position: perimeter[(idxA + 1) % 8] } : el)) },
+    { ...correct, elements: correct.elements.map((el, i) => (i === 0 ? { ...el, position: perimeter[(idxA + 7) % 8] } : el)) },
     {
       ...correct,
       elements: correct.elements.map((el, i) =>
         i === 1
-          ? {
-              ...el,
-              position: perimeter[(perimeter.indexOf(el.position as number) + 2) % 8],
-            }
+          ? { ...el, position: perimeter[(perimeter.indexOf(el.position as number) + 2) % 8] }
           : i === 0 && correct.elements.length === 1
             ? { ...el, position: perimeter[(idxA + 2) % 8] }
             : el
-      ),
-    },
-    {
-      ...correct,
-      elements: correct.elements.map((el, i) =>
-        i === 1 ? { ...el, fill: el.fill === 'solid' ? 'outline' : 'solid' } : { ...el, fill: 'outline' }
       ),
     },
   ];
 
   const { optionCells, correctIndex } = makeUniqueOptions(correct, distractors);
 
-  const describeStep = (step: number) =>
-    step > 0 ? `đi ${step} ô theo chiều kim đồng hồ dọc viền ngoài` : `đi ${Math.abs(step)} ô ngược chiều kim đồng hồ dọc viền ngoài`;
-
   return {
     id: `ind_grid_${Date.now()}_${seedIdx}`,
     category: 'inductive',
     subType: 'Chuỗi hình (Di chuyển trên lưới 3×3)',
+    subTypeEn: '3×3 Grid Tracking Sequence',
     difficulty,
     companyTags: ['SHL Verify G+', 'Deloitte', 'Shopee'],
     recommendedSeconds: difficulty === 'hard' ? 65 : 45,
-    prompt: 'Các ký hiệu đang di chuyển trên lưới 3×3 theo quy luật nhất định. Chọn hình thứ 5 tiếp nối chuỗi trên.',
-    visual: {
-      kind: 'sequence',
-      cells: cells.slice(0, 4),
-      optionCells,
-    },
+    prompt: 'Các ký hiệu di chuyển dọc trên lưới 3×3 theo quy luật nhất định. Chọn hình thứ 5 tiếp nối chuỗi trên.',
+    promptEn: 'Track how each symbol moves across the 3×3 grid. Which figure comes next (5th in the sequence)?',
+    visual: { kind: 'sequence', cells: cells.slice(0, 4), optionCells },
     options: ['Hình A', 'Hình B', 'Hình C', 'Hình D'],
+    optionsEn: ['Option A', 'Option B', 'Option C', 'Option D'],
     correctIndex,
-    hint: 'Theo dõi quỹ đạo dọc theo 8 ô viền ngoài của lưới 3×3 cho từng ký hiệu riêng lẻ.',
+    hint: 'Theo dõi riêng từng ký hiệu chạy dọc theo 8 ô viền ngoài của lưới 3×3.',
     explanation: [
-      `• **Ký hiệu xanh (${SHAPE_LABELS[shapeA]})**: Mỗi bước ${describeStep(stepA)}.`,
+      `• **Ký hiệu xanh (${SHAPE_LABELS[shapeA]})**: mỗi bước dịch ${stepA > 0 ? `+${stepA} ô CW` : `${Math.abs(stepA)} ô CCW`} dọc viền ngoài.`,
       difficulty !== 'easy'
-        ? `• **Ký hiệu cam (${SHAPE_LABELS[shapeB]})**: Mỗi bước ${describeStep(stepB)}${
-            difficulty === 'hard' ? ' và luân phiên tô đặc ↔ rỗng' : ''
-          }.`
+        ? `• **Ký hiệu cam (${SHAPE_LABELS[shapeB]})**: mỗi bước dịch ${stepB > 0 ? `+${stepB} ô CW` : `${Math.abs(stepB)} ô CCW`}${difficulty === 'hard' ? ' và đảo trạng thái đặc ↔ rỗng' : ''}.`
         : '',
-      '• Ghép vị trí dự đoán của từng ký hiệu ở bước 5 để chốt đáp án duy nhất.',
     ]
       .filter(Boolean)
       .join('\n'),
-    proTip:
-      'Đếm vị trí theo vòng viền 8 ô giúp bạn không bị rối mắt ngay cả khi 2 ký hiệu đi chồng lên nhau ở một bước trung gian.',
+    proTip: 'Đếm bước dọc viền 8 ô giúp bạn theo dõi chuẩn ngay cả khi hai ký hiệu đi chồng lên nhau!',
   };
 }
 
-/**
- * Pattern 5: Odd One Out (Spot the rule breaker)
- */
-function genOddOneOut(difficulty: Difficulty, seedIdx: number): Question {
-  const shapes: ShapeType[] = shuffle<ShapeType>(['triangle', 'square', 'pentagon', 'hexagon', 'diamond', 'star']);
-  // Rule: 3 figures have identical (cornerDot matches rotation/dots count) or matching parity
-  const ruleVariant = randInt(0, 1);
+/** Pattern 5: HARD-TIER Raven's / SHL XOR & Union Superposition 3x3 Matrix */
+function genXorMatrix(difficulty: Difficulty, seedIdx: number): Question {
+  const mode: 'xor' | 'union' = difficulty === 'easy' ? 'union' : 'xor';
 
-  if (ruleVariant === 0) {
-    // Rule: 3 shapes have matching number of dots equal to their sides/index or fixed 2 dots + solid, 1 breaks
-    const targetDots = pick([2, 3]);
-    const oddDots = targetDots === 2 ? 3 : 2;
-    const fill: FillType = difficulty === 'easy' ? 'solid' : 'striped';
+  const randomGrid = (ones: number): boolean[] => {
+    const arr = new Array<boolean>(9).fill(false);
+    const idxs = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, ones);
+    for (const i of idxs) arr[i] = true;
+    return arr;
+  };
 
-    const normals: VisualCell[] = [0, 1, 2].map((i) => ({
-      elements: [{ shape: shapes[i], fill, rotation: i * 90, size: 'md', color: 'primary' }],
-      dots: targetDots,
-    }));
-    const odd: VisualCell = {
-      elements: [{ shape: shapes[3], fill, rotation: 270, size: 'md', color: 'primary' }],
-      dots: oddDots,
-    };
+  const combine = (a: boolean[], b: boolean[]): boolean[] =>
+    a.map((v, i) => (mode === 'xor' ? v !== b[i] : v || b[i]));
 
-    const all = shuffle([
-      { cell: odd, isCorrect: true },
-      ...normals.map((cell) => ({ cell, isCorrect: false })),
-    ]);
-
-    return {
-      id: `ind_odd_${Date.now()}_${seedIdx}`,
-      category: 'inductive',
-      subType: 'Tìm hình khác biệt (Odd One Out)',
-      difficulty,
-      companyTags: ['Saville', 'EY', 'Tech Aptitude'],
-      recommendedSeconds: 40,
-      prompt: 'Trong 4 hình dưới đây, có 3 hình tuân theo cùng một quy luật chung. Tìm 1 hình KHÁC BIỆT so với 3 hình còn lại.',
-      visual: {
-        kind: 'oddOneOut',
-        cells: [],
-        optionCells: all.map((x) => x.cell),
-      },
-      options: ['Hình A', 'Hình B', 'Hình C', 'Hình D'],
-      correctIndex: all.findIndex((x) => x.isCorrect),
-      hint: 'Các hình dạng có thể khác nhau, hãy đếm số lượng yếu tố phụ hoặc kiểu tô màu.',
-      explanation: `3 hình còn lại đều có đúng **${targetDots} chấm đen** đi kèm hình trung tâm (${FILL_LABELS[fill]}). Riêng đáp án đúng có **${oddDots} chấm đen** nên phá vỡ quy luật chung.`,
-      proTip:
-        'Trong dạng Odd One Out, đừng bị đánh lừa bởi góc xoay khác nhau — hãy kiểm tra số lượng chấm, số cạnh, kiểu tô và tính đối xứng.',
-    };
-  } else {
-    // Rule: 3 figures have handAngle pointing to the cornerDot corner, 1 does not!
-    // Corner angles: TL=315, TR=45, BR=135, BL=225
-    const cornerAngles = [315, 45, 135, 225];
-    const corners = shuffle([0, 1, 2, 3]);
-    const normals: VisualCell[] = [0, 1, 2].map((i) => ({
-      elements: [{ shape: 'circle', fill: 'outline', rotation: 0, size: 'lg', color: 'neutral' }],
-      cornerDot: corners[i],
-      handAngle: cornerAngles[corners[i]],
-    }));
-    const oddCorner = corners[3];
-    const odd: VisualCell = {
-      elements: [{ shape: 'circle', fill: 'outline', rotation: 0, size: 'lg', color: 'neutral' }],
-      cornerDot: oddCorner,
-      handAngle: cornerAngles[(oddCorner + 2) % 4],
-    };
-
-    const all = shuffle([
-      { cell: odd, isCorrect: true },
-      ...normals.map((cell) => ({ cell, isCorrect: false })),
-    ]);
-
-    return {
-      id: `ind_odd2_${Date.now()}_${seedIdx}`,
-      category: 'inductive',
-      subType: 'Tìm hình khác biệt (Quan hệ hướng & vị trí)',
-      difficulty,
-      companyTags: ['SHL', 'Korn Ferry', 'Big 4'],
-      recommendedSeconds: 45,
-      prompt: 'Tìm 1 hình KHÁC BIỆT về mối quan hệ giữa mũi kim và chấm góc so với 3 hình còn lại.',
-      visual: {
-        kind: 'oddOneOut',
-        cells: [],
-        optionCells: all.map((x) => x.cell),
-      },
-      options: ['Hình A', 'Hình B', 'Hình C', 'Hình D'],
-      correctIndex: all.findIndex((x) => x.isCorrect),
-      hint: 'So sánh hướng mũi kim với vị trí của chấm đen ở góc ô.',
-      explanation:
-        'Ở 3 hình cùng quy luật, **kim luôn chỉ thẳng về phía góc có chấm đen**. Riêng ở hình khác biệt, kim lại chỉ **ngược hướng (đối diện 180°)** so với chấm đen.',
-      proTip:
-        'Mối quan hệ tương đối giữa 2 thành phần (chỉ vào nhau, vuông góc, đối diện) là quy luật rất phổ biến ở các bài thi tư duy cấp độ Management Trainee.',
-    };
+  const cells: VisualCell[] = [];
+  for (let r = 0; r < 3; r++) {
+    const c1 = randomGrid(mode === 'xor' ? 4 : 3);
+    const c2 = randomGrid(mode === 'xor' ? 4 : 3);
+    const c3 = combine(c1, c2);
+    cells.push({ elements: [], xorGrid: c1 });
+    cells.push({ elements: [], xorGrid: c2 });
+    cells.push({ elements: [], xorGrid: c3 });
   }
+
+  const correct = cells[8];
+  const ansGrid = correct.xorGrid!;
+  const flipIndices = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  const distractors: VisualCell[] = [0, 1, 2].map((k) => {
+    const copy = [...ansGrid];
+    copy[flipIndices[k]] = !copy[flipIndices[k]];
+    if (k === 2) copy[flipIndices[k + 3]] = !copy[flipIndices[k + 3]];
+    return { elements: [], xorGrid: copy };
+  });
+
+  const { optionCells, correctIndex } = makeUniqueOptions(correct, distractors);
+
+  return {
+    id: `ind_xor_${Date.now()}_${seedIdx}`,
+    category: 'inductive',
+    subType:
+      mode === 'xor'
+        ? 'Ma trận 3×3 (Phép cộng Triệt tiêu XOR — Chuẩn Raven’s/SHL Khó)'
+        : 'Ma trận 3×3 (Phép gộp hình — Superposition)',
+    subTypeEn:
+      mode === 'xor'
+        ? '3×3 Matrix (XOR Superposition — Hard Tier)'
+        : '3×3 Matrix (Union Superposition)',
+    difficulty,
+    companyTags: ['SHL Verify G+', 'Raven’s APM', 'McKinsey'],
+    recommendedSeconds: 75,
+    prompt:
+      'Chồng hai ô đầu tiên trên mỗi hàng ngang theo quy luật logic để tạo ra ô thứ ba. Chọn ô thích hợp cho dấu (?)',
+    promptEn:
+      'In each row, the first two 3×3 grids combine by a logical rule to produce the third grid. Which option completes the bottom-right tile (?)?',
+    visual: { kind: 'matrix3x3', cells: cells.slice(0, 8), optionCells },
+    options: ['Hình A', 'Hình B', 'Hình C', 'Hình D'],
+    optionsEn: ['Option A', 'Option B', 'Option C', 'Option D'],
+    correctIndex,
+    hint:
+      mode === 'xor'
+        ? 'Chồng cột 1 lên cột 2 trên từng hàng: ô nào xuất hiện ở CẢ HAI cột sẽ bị triệt tiêu (biến mất), ô nào chỉ có ở 1 cột sẽ được giữ lại!'
+        : 'Chồng cột 1 lên cột 2 trên từng hàng: giữ lại tất cả các ô đen xuất hiện ở cột 1 HOẶC cột 2.',
+    explanation:
+      mode === 'xor'
+        ? '• **Quy luật XOR (Cộng triệt tiêu)**: Trên mỗi hàng ngang, chồng Cột 1 lên Cột 2:\n  - Đen + Đen → **Trắng (triệt tiêu)**.\n  - Đen + Trắng (hoặc Trắng + Đen) → **Đen (giữ lại)**.\n  - Trắng + Trắng → **Trắng**.\n• Áp dụng cho hàng 3 ta thu được đáp án duy nhất!'
+        : '• **Quy luật Union (Cộng gộp)**: Trên mỗi hàng ngang, ô thứ 3 là kết quả gộp tất cả các ô đen từ Cột 1 và Cột 2.',
+    proTip:
+      'Mẹo giải XOR trong 8 giây: Đừng kiểm tra cả 9 ô! Chỉ cần kiểm tra **2 ô góc** (góc trên-trái và góc dưới-phải) ở hàng 3 để loại sạch 3 đáp án nhiễu!',
+  };
+}
+
+/** Pattern 6: Odd One Out */
+function genOddOneOut(difficulty: Difficulty, seedIdx: number): Question {
+  const cornerAngles = [315, 45, 135, 225];
+  const corners = shuffle([0, 1, 2, 3]);
+  const normals: VisualCell[] = [0, 1, 2].map((i) => ({
+    elements: [{ shape: 'circle', fill: 'outline', rotation: 0, size: 'lg', color: 'neutral' }],
+    cornerDot: corners[i],
+    handAngle: cornerAngles[corners[i]],
+  }));
+  const oddCorner = corners[3];
+  const odd: VisualCell = {
+    elements: [{ shape: 'circle', fill: 'outline', rotation: 0, size: 'lg', color: 'neutral' }],
+    cornerDot: oddCorner,
+    handAngle: cornerAngles[(oddCorner + 2) % 4],
+  };
+
+  const all = shuffle([
+    { cell: odd, isCorrect: true },
+    ...normals.map((cell) => ({ cell, isCorrect: false })),
+  ]);
+
+  return {
+    id: `ind_odd_${Date.now()}_${seedIdx}`,
+    category: 'inductive',
+    subType: 'Tìm hình khác biệt (Quan hệ hướng & vị trí)',
+    subTypeEn: 'Odd One Out (Spatial Relation)',
+    difficulty,
+    companyTags: ['SHL', 'Korn Ferry', 'Big 4'],
+    recommendedSeconds: 45,
+    prompt: 'Tìm 1 hình KHÁC BIỆT về mối quan hệ giữa mũi kim và chấm góc so với 3 hình còn lại.',
+    promptEn: 'Three of the four figures share the same spatial relationship between the pointer and the corner dot. Identify the odd one out.',
+    visual: { kind: 'oddOneOut', cells: [], optionCells: all.map((x) => x.cell) },
+    options: ['Hình A', 'Hình B', 'Hình C', 'Hình D'],
+    optionsEn: ['Option A', 'Option B', 'Option C', 'Option D'],
+    correctIndex: all.findIndex((x) => x.isCorrect),
+    hint: 'So sánh hướng mũi kim với vị trí chấm đen ở góc ô.',
+    explanation:
+      'Ở 3 hình cùng quy luật, **kim luôn chỉ thẳng về phía góc có chấm đen**. Riêng hình khác biệt, kim chỉ **ngược hướng 180°** so với chấm đen.',
+    proTip: 'Quan hệ tương đối giữa 2 phần tử (chỉ vào nhau / vuông góc / đối diện) là bẫy ưa thích ở bài thi SHL & Saville.',
+  };
+}
+
+export function generateSingleInductive(difficulty: Difficulty, seedIdx: number): Question {
+  const easyPool = [genLatinMatrix, genClockSequence, genRotationMatrix, genOddOneOut];
+  const midPool = [genLatinMatrix, genClockSequence, genRotationMatrix, genSubgridSequence, genXorMatrix];
+  const hardPool = [genXorMatrix, genLatinMatrix, genClockSequence, genSubgridSequence, genRotationMatrix];
+  const pool = difficulty === 'easy' ? easyPool : difficulty === 'medium' ? midPool : hardPool;
+  const gen = pool[seedIdx % pool.length];
+  return gen(difficulty, seedIdx);
 }
 
 export function generateInductiveQuestions(
   count: number,
   difficulty: 'mixed' | Difficulty = 'mixed'
 ): Question[] {
-  const generators = [
-    genLatinMatrix,
-    genClockSequence,
-    genRotationMatrix,
-    genSubgridSequence,
-    genOddOneOut,
-  ];
   const diffs: Difficulty[] = ['easy', 'medium', 'hard'];
   const result: Question[] = [];
-
   for (let i = 0; i < count; i++) {
     const d = difficulty === 'mixed' ? diffs[i % 3] : difficulty;
-    const gen = generators[i % generators.length];
-    result.push(gen(d, i));
+    result.push(generateSingleInductive(d, i));
   }
   return shuffle(result);
 }

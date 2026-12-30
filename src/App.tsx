@@ -4,6 +4,7 @@ import {
   BookMarked,
   BookOpen,
   Gamepad2,
+  Languages,
   Layers,
   Menu,
   Moon,
@@ -30,11 +31,18 @@ import {
   saveProgress,
   toggleMistakeMastered,
 } from './store/storage';
-import { generateInductiveQuestions } from './engines/inductiveGenerator';
+import {
+  generateInductiveQuestions,
+  generateSingleInductive,
+} from './engines/inductiveGenerator';
 import { generateNumberSeriesQuestions } from './engines/numberSeriesGenerator';
-import { getNumericalQuestions } from './data/numericalQuestions';
-import { getDeductiveQuestions } from './data/deductiveQuestions';
-import { getVerbalQuestions } from './data/verbalQuestions';
+import {
+  generateDynamicNumerical,
+  getNumericalQuestions,
+  STATIC_NUMERICAL_QUESTIONS,
+} from './data/numericalQuestions';
+import { DEDUCTIVE_QUESTIONS, getDeductiveQuestions } from './data/deductiveQuestions';
+import { getVerbalQuestions, VERBAL_QUESTIONS } from './data/verbalQuestions';
 import { MOCK_EXAMS } from './data/mockExams';
 import { CATEGORY_META } from './engines/scoring';
 import { MindPassLogo } from './components/MindPassLogo';
@@ -66,6 +74,34 @@ function buildQuestionsForCategory(
   }
 }
 
+function fetchAdaptiveQuestion(
+  category: Exclude<CategoryId, 'games'>,
+  difficulty: Difficulty,
+  seenIds: Set<string>,
+  stepIdx: number
+): Question {
+  if (category === 'inductive') {
+    return generateSingleInductive(difficulty, stepIdx);
+  }
+  if (category === 'series') {
+    return generateNumberSeriesQuestions(1, difficulty)[0];
+  }
+  const pickFromPool = (pool: Question[]): Question | null => {
+    const exact = pool.filter((q) => q.difficulty === difficulty && !seenIds.has(q.id));
+    if (exact.length > 0) return exact[Math.floor(Math.random() * exact.length)];
+    const anyUnseen = pool.filter((q) => !seenIds.has(q.id));
+    if (anyUnseen.length > 0) return anyUnseen[Math.floor(Math.random() * anyUnseen.length)];
+    return null;
+  };
+  if (category === 'numerical') {
+    return pickFromPool(STATIC_NUMERICAL_QUESTIONS) ?? generateDynamicNumerical(difficulty, stepIdx);
+  }
+  if (category === 'deductive') {
+    return pickFromPool(DEDUCTIVE_QUESTIONS) ?? getDeductiveQuestions(1, 'mixed')[0];
+  }
+  return pickFromPool(VERBAL_QUESTIONS) ?? getVerbalQuestions(1, 'mixed')[0];
+}
+
 export default function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
   const [tab, setTab] = useState<NavTab>('dashboard');
@@ -81,6 +117,14 @@ export default function App() {
   const toggleDark = () => {
     setProgress((prev) => {
       const next = { ...prev, darkMode: !prev.darkMode };
+      saveProgress(next);
+      return next;
+    });
+  };
+
+  const toggleLanguage = () => {
+    setProgress((prev) => {
+      const next = { ...prev, examLanguage: prev.examLanguage === 'en' ? 'vi' : 'en' } as UserProgress;
       saveProgress(next);
       return next;
     });
@@ -105,6 +149,27 @@ export default function App() {
   };
 
   const handleStartMock = (mock: MockExamConfig) => {
+    if (mock.adaptive) {
+      const plan: Exclude<CategoryId, 'games'>[] = [];
+      for (const sec of mock.sections) {
+        for (let i = 0; i < sec.count; i++) plan.push(sec.category);
+      }
+      setActiveSession({
+        title: mock.name,
+        mode: 'mock',
+        category: 'mixed',
+        questions: [],
+        durationSeconds: mock.durationMinutes * 60,
+        lockBackNavigation: true,
+        adaptive: true,
+        adaptivePlan: plan,
+        adaptiveFetcher: fetchAdaptiveQuestion,
+        passPercentile: mock.passPercentile,
+        companyBenchmark: mock.company,
+      });
+      return;
+    }
+
     const allQs: Question[] = [];
     for (const sec of mock.sections) {
       allQs.push(...buildQuestionsForCategory(sec.category, sec.count, sec.difficulty));
@@ -116,6 +181,7 @@ export default function App() {
       questions: allQs,
       durationSeconds: mock.durationMinutes * 60,
       lockBackNavigation: mock.lockBackNavigation,
+      adaptive: false,
       passPercentile: mock.passPercentile,
       companyBenchmark: mock.company,
     });
@@ -244,6 +310,15 @@ export default function App() {
               </div>
 
               <button
+                onClick={toggleLanguage}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border-2 border-[#13051E] dark:border-[#F4F0F7]/30 bg-[#F5FB3D] text-[#13051E] text-xs font-extrabold hover:bg-[#AF4FFD] hover:text-white transition-colors"
+                title="Đổi ngôn ngữ đề thi: EN (Chuẩn tập đoàn đa quốc gia) / VI (Tiếng Việt)"
+              >
+                <Languages className="w-3.5 h-3.5" />
+                {progress.examLanguage === 'en' ? 'EN' : 'VI'}
+              </button>
+
+              <button
                 onClick={toggleDark}
                 className="p-2 rounded-full border-2 border-[#13051E] dark:border-[#F4F0F7]/30 bg-[#F4F0F7] dark:bg-[#2B1242] hover:bg-[#F5FB3D] hover:text-[#13051E] transition-colors"
                 title={progress.darkMode ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
@@ -330,6 +405,8 @@ export default function App() {
           {activeSession ? (
             <PracticeSession
               config={activeSession}
+              examLanguage={progress.examLanguage}
+              onToggleLanguage={toggleLanguage}
               onExit={() => setActiveSession(null)}
               onComplete={handleSessionComplete}
             />

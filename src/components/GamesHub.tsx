@@ -81,10 +81,11 @@ const SymbolIcon: React.FC<{ sym: SwitchSymbol; index?: number }> = ({ sym, inde
 
 /* ==================== 1. P&G SWITCH CHALLENGE ==================== */
 const SwitchChallengeGame: React.FC<{
+  durationSeconds: number;
   onBack: () => void;
   onFinish: (score: number, accuracy: number, maxLevel: number, total: number, durationSec: number) => void;
-}> = ({ onBack, onFinish }) => {
-  const DURATION = 180;
+}> = ({ durationSeconds, onBack, onFinish }) => {
+  const DURATION = durationSeconds;
   const [timeLeft, setTimeLeft] = useState(DURATION);
   const [level, setLevel] = useState(1);
   const [maxLevel, setMaxLevel] = useState(1);
@@ -301,10 +302,11 @@ const SwitchChallengeGame: React.FC<{
 
 /* ==================== 2. P&G DIGIT CHALLENGE ==================== */
 const DigitChallengeGame: React.FC<{
+  durationSeconds: number;
   onBack: () => void;
   onFinish: (score: number, accuracy: number, maxLevel: number, total: number, durationSec: number) => void;
-}> = ({ onBack, onFinish }) => {
-  const DURATION = 180;
+}> = ({ durationSeconds, onBack, onFinish }) => {
+  const DURATION = durationSeconds;
   const [timeLeft, setTimeLeft] = useState(DURATION);
   const [level, setLevel] = useState(1);
   const [maxLevel, setMaxLevel] = useState(1);
@@ -833,6 +835,7 @@ const GridMemoryGame: React.FC<{
 /* ==================== GAMES HUB ==================== */
 export const GamesHub: React.FC<GamesHubProps> = ({ highScores, onSaveGameResult }) => {
   const [active, setActive] = useState<ActiveGame>('menu');
+  const [pgDuration, setPgDuration] = useState<180 | 360>(360);
 
   const wrapSave =
     (gameKey: keyof GameHighScores, title: string, targetSec: number) =>
@@ -858,16 +861,18 @@ export const GamesHub: React.FC<GamesHubProps> = ({ highScores, onSaveGameResult
   if (active === 'switch') {
     return (
       <SwitchChallengeGame
+        durationSeconds={pgDuration}
         onBack={() => setActive('menu')}
-        onFinish={wrapSave('switchChallenge', 'P&G Switch Challenge', 12)}
+        onFinish={wrapSave('switchChallenge', `P&G Switch Challenge (${pgDuration / 60}m)`, 12)}
       />
     );
   }
   if (active === 'digit') {
     return (
       <DigitChallengeGame
+        durationSeconds={pgDuration}
         onBack={() => setActive('menu')}
-        onFinish={wrapSave('digitChallenge', 'P&G Digit Challenge', 20)}
+        onFinish={wrapSave('digitChallenge', `P&G Digit Challenge (${pgDuration / 60}m)`, 20)}
       />
     );
   }
@@ -891,7 +896,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({ highScores, onSaveGameResult
       darkText: false,
       desc: 'Bài test nổi tiếng nhất của P&G! Tìm mã hoán vị 4 số đưa chuỗi ký hiệu từ đầu vào sang đầu ra qua 1 → 3 tầng đảo mã thích ứng.',
       stats: highScores.switchChallenge,
-      tip: '3 phút sprint • Theo dõi 1–2 ký hiệu neo.',
+      tip: `${pgDuration / 60} phút (${pgDuration === 360 ? 'chuẩn P&G thật' : 'sprint'}) • Theo dõi 1–2 ký hiệu neo.`,
     },
     {
       id: 'digit' as const,
@@ -903,7 +908,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({ highScores, onSaveGameResult
       darkText: true,
       desc: 'Điền các chữ số 1–9 KHÔNG trùng lặp để hoàn thành phương trình đạt giá trị mục tiêu dưới áp lực thời gian cao.',
       stats: highScores.digitChallenge,
-      tip: '3 phút sprint • Giải từ phép nhân trước.',
+      tip: `${pgDuration / 60} phút (${pgDuration === 360 ? 'chuẩn P&G thật' : 'sprint'}) • Giải từ phép nhân trước.`,
     },
     {
       id: 'grid' as const,
@@ -932,6 +937,24 @@ export const GamesHub: React.FC<GamesHubProps> = ({ highScores, onSaveGameResult
           <p className="text-slate-300 text-sm max-w-2xl font-medium">
             P&G, Unilever, Nestlé, McKinsey đều dùng game tương tác để lọc tới 70% ứng viên vòng đầu. Chơi thuần thục cả 3 game này trước ngày thi thật!
           </p>
+          <div className="inline-flex items-center p-1 rounded-full bg-white/10 border border-white/25 pt-1">
+            <button
+              onClick={() => setPgDuration(360)}
+              className={`px-3.5 py-1 rounded-full text-xs font-extrabold transition-all ${
+                pgDuration === 360 ? 'bg-[#F5FB3D] text-[#13051E]' : 'text-white/80 hover:text-white'
+              }`}
+            >
+              ⏱ Chuẩn P&G thật (6 phút)
+            </button>
+            <button
+              onClick={() => setPgDuration(180)}
+              className={`px-3.5 py-1 rounded-full text-xs font-extrabold transition-all ${
+                pgDuration === 180 ? 'bg-[#F5FB3D] text-[#13051E]' : 'text-white/80 hover:text-white'
+              }`}
+            >
+              ⚡ Sprint nhanh (3 phút)
+            </button>
+          </div>
         </div>
         <MascotSticker bubble="PLAY!" bg="#F5FB3D" className="w-24 h-24 shrink-0 hidden sm:flex" />
       </div>
